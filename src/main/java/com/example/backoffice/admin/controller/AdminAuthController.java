@@ -12,6 +12,7 @@ import com.example.backoffice.admin.dto.AdminSessionUserDto;
 import com.example.backoffice.admin.dto.AdminSignupRequestDto;
 import com.example.backoffice.admin.service.AdminAuthService;
 import com.example.backoffice.common.dto.ApiResponseDto;
+import com.example.backoffice.common.session.SessionUtil;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -21,8 +22,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RequestMapping("/api/admins")
 public class AdminAuthController {
-    private static final int SESSION_TIMEOUT_SECOND = 86400;    // 24시간
-
     private final AdminAuthService adminAuthService;
 
     @PostMapping("/signup")
@@ -40,15 +39,14 @@ public class AdminAuthController {
     ) {
         AdminSessionUserDto responseDto = adminAuthService.login(requestDto);
 
-        session.setMaxInactiveInterval(SESSION_TIMEOUT_SECOND);
-        session.setAttribute("LOGIN_ADMIN", responseDto);
+        SessionUtil.setLoginAdmin(session, responseDto);
 
         return ApiResponseDto.ok("로그인되었습니다.", responseDto);
     }
 
     @PostMapping("/logout")
     public ResponseEntity<ApiResponseDto<Void>> logout(HttpSession session) {
-        session.invalidate();
+        SessionUtil.invalidate(session);
         return ApiResponseDto.ok("로그아웃되었습니다.");
     }
 }
