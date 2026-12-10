@@ -45,4 +45,18 @@ public class Product extends BaseEntity {
         this.price = price;
     }
 
+    public void updateProductStatus(ProductStatus productStatus) {
+        this.status = productStatus.name();
+        syncStatusWithStock();
+    }
+
+    private void syncStatusWithStock() {
+        if (this.status.equals(ProductStatus.DISCONTINUED.name())) {
+            return;
+        }
+        this.status = this.stock == 0
+                ? ProductStatus.SOLD_OUT.name()
+                : ProductStatus.ON_SALE.name();
+    }
+
 }
