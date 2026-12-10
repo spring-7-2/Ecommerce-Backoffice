@@ -21,13 +21,13 @@ public class Product extends BaseEntity {
     private ProductCategory category;
     private Integer price;
     private Integer stock;
-    private String status;
+    private ProductStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "admin_id", nullable = false)
     private Admin admin;
 
-    public Product(String name, ProductCategory category, Integer price, Integer stock, String status, Admin admin) {
+    public Product(String name, ProductCategory category, Integer price, Integer stock, ProductStatus status, Admin admin) {
         this.name = name;
         this.category = category;
         this.price = price;
@@ -47,17 +47,17 @@ public class Product extends BaseEntity {
     }
 
     public void updateProductStatus(ProductStatus productStatus) {
-        this.status = productStatus.name();
+        this.status = productStatus;
         syncStatusWithStock();
     }
 
     private void syncStatusWithStock() {
-        if (this.status.equals(ProductStatus.DISCONTINUED.name())) {
+        if (this.status.equals(ProductStatus.DISCONTINUED)) {
             return;
         }
         this.status = this.stock == 0
-                ? ProductStatus.SOLD_OUT.name()
-                : ProductStatus.ON_SALE.name();
+                ? ProductStatus.SOLD_OUT
+                : ProductStatus.ON_SALE;
     }
 
 }
