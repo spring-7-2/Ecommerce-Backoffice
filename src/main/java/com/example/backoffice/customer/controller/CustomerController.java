@@ -5,7 +5,7 @@ import com.example.backoffice.common.dto.ApiResponseDto;
 import com.example.backoffice.customer.dto.CustomerGetResponseDto;
 import com.example.backoffice.customer.dto.CustomerUpdateRequest;
 import com.example.backoffice.customer.dto.CustomerUpdateResponse;
-import com.example.backoffice.customer.entity.CustomerStatus;
+import com.example.backoffice.customer.dto.CustomerUpdateStatusRequest;
 import com.example.backoffice.customer.service.CustomerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -43,8 +43,8 @@ public class CustomerController {
 
     // 고객 상태 변경
     @PatchMapping("/api/customers/{customerId}/status")
-    public ResponseEntity<ApiResponseDto<CustomerUpdateResponse>> updateStatus(@PathVariable Long customerId, @RequestBody CustomerStatus customerStatus) {
-    CustomerUpdateResponse result = customerService.updateStatus(customerId, customerStatus);
+    public ResponseEntity<ApiResponseDto<CustomerUpdateResponse>> updateStatus(@PathVariable Long customerId, @RequestBody CustomerUpdateStatusRequest request) {
+    CustomerUpdateResponse result = customerService.updateStatus(customerId, request);
     return ApiResponseDto.ok("상태 변경이 완료 되었습니다.",result);
     }
 

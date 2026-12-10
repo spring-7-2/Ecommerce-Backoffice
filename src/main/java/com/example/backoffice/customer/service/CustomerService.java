@@ -6,8 +6,8 @@ import com.example.backoffice.common.exception.ErrorCode;
 import com.example.backoffice.customer.dto.CustomerGetResponseDto;
 import com.example.backoffice.customer.dto.CustomerUpdateRequest;
 import com.example.backoffice.customer.dto.CustomerUpdateResponse;
+import com.example.backoffice.customer.dto.CustomerUpdateStatusRequest;
 import com.example.backoffice.customer.entity.Customer;
-import com.example.backoffice.customer.entity.CustomerStatus;
 import com.example.backoffice.customer.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -52,9 +52,9 @@ public class CustomerService {
 
     //고객 상태 변경
     @Transactional
-    public CustomerUpdateResponse updateStatus(Long customerId, CustomerStatus customerStatus) {
+    public CustomerUpdateResponse updateStatus(Long customerId, CustomerUpdateStatusRequest request) {
         Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new BusinessException(ErrorCode.CUSTOMER_NOT_FOUND));
-        customer.updateStatus(customerStatus);
+        customer.updateStatus(request.getStatus());
         return new CustomerUpdateResponse(customer.getId(), customer.getName(), customer.getEmail(), customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt(), customer.getUpdatedAt());
     }
 
