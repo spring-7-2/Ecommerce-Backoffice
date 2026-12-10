@@ -1,5 +1,6 @@
 package com.example.backoffice.product.entity;
 
+import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -21,16 +22,17 @@ public class Product extends BaseEntity {
     private Integer stock;
     private String status;
 
-    /*@ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "admin_id", nullable = false)
-    private Admin admin;*/
+    private Admin admin;
 
-    public Product(String name, String category, Integer price, Integer stock, String status) {
+    public Product(String name, String category, Integer price, Integer stock, String status, Admin admin) {
         this.name = name;
         this.category = category;
         this.price = price;
         this.stock = stock;
         this.status = status;
+        this.admin = admin;
     }
 
     public void updateProductName(String name) {

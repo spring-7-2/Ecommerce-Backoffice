@@ -29,7 +29,7 @@ public class ProductController {
         if (loginAdmin == null) {
             throw new BusinessException(ErrorCode.ADMIN_UNAUTHORIZED);
         }
-        CreateProductResponse response = productService.save(request);
+        CreateProductResponse response = productService.save(request, loginAdmin.adminId());
         return ApiResponseDto.created("상품을 등록했습니다.", response);
     }
 }
