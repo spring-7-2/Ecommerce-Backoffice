@@ -16,9 +16,6 @@ public class ProductService {
 
     @Transactional
     public CreateProductResponse save(CreateProductRequest request) {
-
-        System.out.println("요청 DTO name: " + request.getName());
-
         Product product = new Product(
                 request.getName(),
                 request.getCategory(),
@@ -26,8 +23,6 @@ public class ProductService {
                 request.getStock(),
                 request.getStatus()
         );
-
-        System.out.println("생성된 Product name: " + product.getName());
 
         Product saved = productRepository.save(product);
         return new CreateProductResponse(
