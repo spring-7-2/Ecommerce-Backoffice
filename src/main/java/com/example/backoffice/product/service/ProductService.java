@@ -87,6 +87,20 @@ public class ProductService {
     }
 
     @Transactional
+    public UpdateProductStockResponse updateStock(Long productId, UpdateProductStockRequest request) {
+        Product product = productRepository.findById(productId).orElseThrow(
+                () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
+        );
+        product.changeStock(request.getStockDelta());
+
+        return new UpdateProductStockResponse(
+                product.getId(),
+                product.getStock(),
+                product.getStatus()
+        );
+    }
+
+    @Transactional
     public void delete(Long productId) {
         Product product = productRepository.findById(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)

@@ -46,7 +46,7 @@ public class ProductController {
         return ApiResponseDto.ok("상품 정보를 변경했습니다.", response);
     }
 
-    @PatchMapping("/api/products/{productId}")
+    @PatchMapping("/api/products/{productId}/status")
     public ResponseEntity<ApiResponseDto<UpdateProductStatusResponse>> updateProductStatus(
             HttpSession session,
             @PathVariable Long productId,
@@ -56,6 +56,18 @@ public class ProductController {
 
         UpdateProductStatusResponse response = productService.updateStatus(productId, request);
         return ApiResponseDto.ok("상품 상태를 변경했습니다.", response);
+    }
+
+    @PatchMapping("/api/products/{productId}/stock")
+    public ResponseEntity<ApiResponseDto<UpdateProductStockResponse>> updateProductStock(
+            HttpSession session,
+            @PathVariable Long productId,
+            @Valid @RequestBody UpdateProductStockRequest request
+    ) {
+        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+
+        UpdateProductStockResponse response = productService.updateStock(productId, request);
+        return ApiResponseDto.ok("상품 재고를 변경했습니다.", response);
     }
 
     @DeleteMapping("/api/products/{productId}")
