@@ -21,7 +21,7 @@ public class ProductService {
 
     @Transactional
     public CreateProductResponse save(CreateProductRequest request, Long adminId) {
-        Admin admin = adminRepository.findById(request.getAdminId()).orElseThrow(
+        Admin admin = adminRepository.findById(adminId).orElseThrow(
                 () -> new BusinessException(ErrorCode.ADMIN_UNAUTHORIZED)
         );
         Product product = new Product(
