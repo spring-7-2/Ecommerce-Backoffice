@@ -16,17 +16,14 @@ public class Customer extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 100)
     private String name;
 
-    @Column(nullable = false, unique = true, length = 255)
+    @Column(unique = true)
     private String email;
 
-    @Column(nullable = false, length = 20)
     private String phoneNumber;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 30)
     private CustomerStatus status;
 
     public Customer(String name, String email, String phoneNumber) {
@@ -36,18 +33,14 @@ public class Customer extends BaseEntity {
         this.status = CustomerStatus.ACTIVE;
     }
 
-    public void updateName(String name) {
+    // 고객 정보 수정
+    public void update(String name, String email, String phoneNumber) {
         this.name = name;
-    }
-
-    public void updateEmail(String email) {
         this.email = email;
-    }
-
-    public void updatePhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
 
+    // 고객 상태 변경
     public void updateStatus(CustomerStatus status) {
         this.status = status;
     }
