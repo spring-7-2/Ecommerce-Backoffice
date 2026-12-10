@@ -7,16 +7,19 @@ import org.springframework.data.annotation.Id;
 import com.example.backoffice.common.entity.BaseEntity;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Getter
+@Entity
 @Table(name = "admins")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Admin extends BaseEntity {
@@ -39,4 +42,16 @@ public class Admin extends BaseEntity {
     private AdminStatus status;
     private LocalDateTime approvedAt;
     private LocalDateTime rejectedAt;
+    @Column(length = 255)
+    private String rejectReason;
+
+    @Builder
+    public Admin(String name, String email, String password, String phone, AdminRole role) {
+        this.name = name;
+        this.email = email;
+        this.password = password;
+        this.phone = phone;
+        this.role = role;
+        this.status = AdminStatus.PENDING;
+    }
 }
