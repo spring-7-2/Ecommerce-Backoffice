@@ -16,7 +16,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 
-public class CustomerCrotroller{
+public class CustomerController {
 
     private final CustomerService customerService;
 
