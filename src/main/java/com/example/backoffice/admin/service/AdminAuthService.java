@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.backoffice.admin.dto.AdminLoginRequestDto;
+import com.example.backoffice.admin.dto.AdminRejectRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
 import com.example.backoffice.admin.dto.AdminSessionUserDto;
 import com.example.backoffice.admin.dto.AdminSignupRequestDto;
@@ -54,6 +55,22 @@ public class AdminAuthService {
         validateAdminStatus(admin);
 
         return new AdminSessionUserDto(admin);
+    }
+
+    @Transactional
+    public AdminResponseDto approveAdmin(Long adminId) {
+        Admin admin = adminRepository.findById(adminId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.ADMIN_NOT_FOUND));
+        admin.approve();
+        return AdminResponseDto.from(admin);
+    }
+
+    @Transactional
+    public AdminResponseDto rejectAdmin(Long adminId, AdminRejectRequestDto requestDto) {
+        Admin admin = adminRepository.findById(adminId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.ADMIN_NOT_FOUND));
+        admin.reject(requestDto.rejectReason());
+        return AdminResponseDto.from(admin);
     }
 
     private void validateAdminStatus(Admin admin) {

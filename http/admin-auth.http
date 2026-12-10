@@ -21,3 +21,13 @@ Content-Type: application/json
 
 # 3. 로그아웃
 POST {{host}}/api/admins/logout
+
+# 4. 관리자 가입 승인
+PATCH {{host}}/api/admins/1/approve
+
+# 5. 관리자 가입 거절
+PATCH {{host}}/api/admins/1/reject
+Content-Type: application/json
+{
+  "rejectReason": "거절 사유"
+}
