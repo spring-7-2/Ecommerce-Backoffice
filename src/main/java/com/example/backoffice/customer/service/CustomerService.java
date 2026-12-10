@@ -44,7 +44,6 @@ public class CustomerService {
                 ))
                 .toList();
     }
-
     // 고객 상세 조회
     @Transactional(readOnly = true)
     public CustomerGetResponseDto getCustomer(Long customerId) {
