@@ -24,28 +24,28 @@ public class CustomerController {
     @GetMapping("/api/customers")
     public ResponseEntity<ApiResponseDto<List<CustomerGetResponseDto>>> getCustomers(@RequestParam(required = false) String keyword) {
         List<CustomerGetResponseDto> result = customerService.getCustomers(keyword);
-        return ApiResponseDto.ok(result);
+        return ApiResponseDto.ok("조회가 완료 되었습니다",result);
     }
 
     // 고객 상세 조회
     @GetMapping("/api/customers/{customerId}")
     public ResponseEntity<ApiResponseDto<CustomerGetResponseDto>>getCustomer(@PathVariable Long customerId) {
         CustomerGetResponseDto result = customerService.getCustomer(customerId);
-        return ApiResponseDto.ok(result);
+        return ApiResponseDto.ok("조회가 완료 되었습니다",result);
     }
 
     // 고객 정보 수정
     @PatchMapping("/api/customers/{customerId}")
     public ResponseEntity<ApiResponseDto<CustomerUpdateResponse>> updateCustomer(@PathVariable Long customerId, @RequestBody CustomerUpdateRequest request) {
     CustomerUpdateResponse result = customerService.updateCustomer(customerId, request);
-    return ApiResponseDto.ok(result);
+    return ApiResponseDto.ok("수정이 완료 되었습니다",result);
     }
 
     // 고객 상태 변경
     @PatchMapping("/api/customers/{customerId}/status")
     public ResponseEntity<ApiResponseDto<CustomerUpdateResponse>> updateStatus(@PathVariable Long customerId, @RequestBody CustomerStatus customerStatus) {
     CustomerUpdateResponse result = customerService.updateStatus(customerId, customerStatus);
-    return ApiResponseDto.ok(result);
+    return ApiResponseDto.ok("상태 변경이 완료 되었습니다.",result);
     }
 
     // 고객 삭제
