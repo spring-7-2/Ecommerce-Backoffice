@@ -8,10 +8,9 @@ import com.example.backoffice.product.dto.CreateProductRequest;
 import com.example.backoffice.product.dto.CreateProductResponse;
 import com.example.backoffice.product.dto.UpdateProductRequest;
 import com.example.backoffice.product.dto.UpdateProductResponse;
-import com.example.backoffice.product.sevice.ProductService;
+import com.example.backoffice.product.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

@@ -1,4 +1,4 @@
-package com.example.backoffice.product.sevice;
+package com.example.backoffice.product.service;
 
 import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.admin.repository.AdminRepository;
@@ -11,7 +11,6 @@ import com.example.backoffice.product.dto.UpdateProductResponse;
 import com.example.backoffice.product.entity.Product;
 import com.example.backoffice.product.entity.ProductCategory;
 import com.example.backoffice.product.repository.ProductRepository;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
