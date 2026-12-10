@@ -7,10 +7,7 @@ import com.example.backoffice.common.dto.ApiResponseDto;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
 import com.example.backoffice.common.session.SessionUtil;
-import com.example.backoffice.product.dto.CreateProductRequest;
-import com.example.backoffice.product.dto.CreateProductResponse;
-import com.example.backoffice.product.dto.UpdateProductRequest;
-import com.example.backoffice.product.dto.UpdateProductResponse;
+import com.example.backoffice.product.dto.*;
 import com.example.backoffice.product.service.ProductService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -45,6 +42,18 @@ public class ProductController {
         SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
 
         UpdateProductResponse response = productService.update(productId, request);
-        return ApiResponseDto.ok("상품 정보를 수정했습니다.", response);
+        return ApiResponseDto.ok("상품 정보를 변경했습니다.", response);
+    }
+
+    @PatchMapping("/api/products/{productId}")
+    public ResponseEntity<ApiResponseDto<UpdateProductStatusResponse>> updateProductStatus(
+            HttpSession session,
+            @PathVariable Long productId,
+            @Valid @RequestBody UpdateProductStatusRequest request) {
+
+        SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
+
+        UpdateProductStatusResponse response = productService.updateStatus(productId, request);
+        return ApiResponseDto.ok("상품 상태를 변경했습니다.", response);
     }
 }

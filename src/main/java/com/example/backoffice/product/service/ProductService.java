@@ -1,5 +1,6 @@
 package com.example.backoffice.product.service;
 
+import com.example.backoffice.product.dto.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -7,10 +8,6 @@ import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.admin.repository.AdminRepository;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
-import com.example.backoffice.product.dto.CreateProductRequest;
-import com.example.backoffice.product.dto.CreateProductResponse;
-import com.example.backoffice.product.dto.UpdateProductRequest;
-import com.example.backoffice.product.dto.UpdateProductResponse;
 import com.example.backoffice.product.entity.Product;
 import com.example.backoffice.product.repository.ProductRepository;
 
@@ -67,6 +64,24 @@ public class ProductService {
                 product.getName(),
                 product.getCategory(),
                 product.getPrice()
+        );
+    }
+
+    @Transactional
+    public UpdateProductStatusResponse updateStatus(Long productId, UpdateProductStatusRequest request) {
+        Product product = productRepository.findById(productId).orElseThrow(
+                () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
+        );
+        if (request == null || request.getStatus() == null) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        product.updateProductStatus(request.getStatus());
+        return new UpdateProductStatusResponse(
+                product.getId(),
+                product.getName(),
+                product.getCategory(),
+                product.getStock(),
+                product.getStatus()
         );
     }
 }
