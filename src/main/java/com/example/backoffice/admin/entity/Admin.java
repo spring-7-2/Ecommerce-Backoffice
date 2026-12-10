@@ -69,8 +69,33 @@ public class Admin extends BaseEntity {
         this.rejectReason = rejectReason.trim();
     }
 
+    public void changeRole(AdminRole newRole) {
+        validateApprovedAdmin();
+        if(this.role == newRole) {
+            throw new BusinessException(ErrorCode.INVALID_ADMIN_ROLE_CHANGE);
+        }
+        this.role = newRole;
+    }
+
+    public void changeStatus(AdminStatus newStatus) {        
+        validateApprovedAdmin();
+        if (newStatus == AdminStatus.PENDING || newStatus == AdminStatus.REJECTED) {
+            throw new BusinessException(ErrorCode.INVALID_ADMIN_STATUS_TRANSITION);
+        }
+        if (this.status == newStatus) {
+            throw new BusinessException(ErrorCode.INVALID_ADMIN_STATUS_TRANSITION);
+        }
+        this.status = newStatus;
+    }
+
     private void validatePending() {
         if (this.status != AdminStatus.PENDING) {
+            throw new BusinessException(ErrorCode.INVALID_ADMIN_STATUS_TRANSITION);
+        }
+    }
+
+    private void validateApprovedAdmin() {
+        if (this.status == AdminStatus.PENDING || this.status == AdminStatus.REJECTED) {
             throw new BusinessException(ErrorCode.INVALID_ADMIN_STATUS_TRANSITION);
         }
     }
