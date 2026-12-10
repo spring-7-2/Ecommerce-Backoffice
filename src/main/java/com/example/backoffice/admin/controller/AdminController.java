@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.backoffice.admin.dto.AdminListResponseDto;
@@ -18,6 +19,7 @@ import com.example.backoffice.admin.dto.AdminRoleUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminSessionUserDto;
 import com.example.backoffice.admin.dto.AdminStatusUpdateRequestDto;
 import com.example.backoffice.admin.entity.AdminRole;
+import com.example.backoffice.admin.entity.AdminStatus;
 import com.example.backoffice.admin.service.AdminService;
 import com.example.backoffice.common.dto.ApiResponseDto;
 import com.example.backoffice.common.session.SessionUtil;
@@ -34,9 +36,13 @@ public class AdminController {
 
     @GetMapping
     public ResponseEntity<ApiResponseDto<Page<AdminListResponseDto>>> getAdmins(
-            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
-    ) {        
-        Page<AdminListResponseDto> responseDto = adminService.getAdmins(pageable);
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @RequestParam(required = false) AdminRole role,
+            @RequestParam(required = false) AdminStatus status,
+            HttpSession session
+    ) {
+        SessionUtil.getLoginAdmin(session);
+        Page<AdminListResponseDto> responseDto = adminService.getAdmins(role, status, pageable);
         return ApiResponseDto.ok("관리자 목록을 조회했습니다.", responseDto);
     }
 
