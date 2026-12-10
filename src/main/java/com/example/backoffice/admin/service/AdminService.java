@@ -1,8 +1,11 @@
 package com.example.backoffice.admin.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.backoffice.admin.dto.AdminListResponseDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
 import com.example.backoffice.admin.dto.AdminRoleUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminStatusUpdateRequestDto;
@@ -17,6 +20,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AdminService {
     private final AdminRepository adminRepository;
+
+    @Transactional(readOnly = true)
+    public Page<AdminListResponseDto> getAdmins(Pageable pageable) {
+        return adminRepository.findAll(pageable)
+                .map(AdminListResponseDto::from);
+    }
 
     @Transactional
     public AdminResponseDto updateRole(Long loginAdminId, Long targetAdminId, AdminRoleUpdateRequestDto requestDto) {
