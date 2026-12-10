@@ -22,8 +22,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RequestMapping("/api/admins")
 public class AdminAuthController {
-    private static final int SESSION_TIMEOUT_SECOND = 86400;    // 24시간
-
     private final AdminAuthService adminAuthService;
 
     @PostMapping("/signup")
