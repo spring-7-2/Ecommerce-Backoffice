@@ -59,18 +59,22 @@ public class AdminAuthService {
 
     @Transactional
     public AdminResponseDto approveAdmin(Long adminId) {
-        Admin admin = adminRepository.findById(adminId)
-            .orElseThrow(() -> new BusinessException(ErrorCode.ADMIN_NOT_FOUND));
+        Admin admin = getAdminById(adminId);
         admin.approve();
         return AdminResponseDto.from(admin);
     }
 
     @Transactional
     public AdminResponseDto rejectAdmin(Long adminId, AdminRejectRequestDto requestDto) {
-        Admin admin = adminRepository.findById(adminId)
-            .orElseThrow(() -> new BusinessException(ErrorCode.ADMIN_NOT_FOUND));
+        Admin admin = getAdminById(adminId);
         admin.reject(requestDto.rejectReason());
         return AdminResponseDto.from(admin);
+    }
+	
+    private Admin getAdminById(Long adminId) {
+        Admin admin = adminRepository.findById(adminId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.ADMIN_NOT_FOUND));
+        return admin;
     }
 
     private void validateAdminStatus(Admin admin) {
