@@ -1,6 +1,6 @@
-package com.example.backoffice.dto;
+package com.example.backoffice.product.dto;
 
-import com.example.backoffice.entity.ProductCategory;
+import com.example.backoffice.product.entity.ProductCategory;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 

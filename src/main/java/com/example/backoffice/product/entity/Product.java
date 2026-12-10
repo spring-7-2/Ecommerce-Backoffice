@@ -1,4 +1,4 @@
-package com.example.backoffice.entity;
+package com.example.backoffice.product.entity;
 
 import com.example.backoffice.common.entity.BaseEntity;
 import jakarta.persistence.*;

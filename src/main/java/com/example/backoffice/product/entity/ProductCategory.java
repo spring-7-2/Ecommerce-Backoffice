@@ -1,4 +1,4 @@
-package com.example.backoffice.entity;
+package com.example.backoffice.product.entity;
 
 public enum ProductCategory {
     ELECTRONIC,

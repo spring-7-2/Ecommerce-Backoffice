@@ -1,9 +1,9 @@
-package com.example.backoffice.sevice;
+package com.example.backoffice.product.sevice;
 
-import com.example.backoffice.dto.CreateProductRequest;
-import com.example.backoffice.dto.CreateProductResponse;
-import com.example.backoffice.entity.Product;
-import com.example.backoffice.repository.ProductRepository;
+import com.example.backoffice.product.dto.CreateProductRequest;
+import com.example.backoffice.product.dto.CreateProductResponse;
+import com.example.backoffice.product.entity.Product;
+import com.example.backoffice.product.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

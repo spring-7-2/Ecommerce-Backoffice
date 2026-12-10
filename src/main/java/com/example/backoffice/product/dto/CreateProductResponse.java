@@ -1,4 +1,4 @@
-package com.example.backoffice.dto;
+package com.example.backoffice.product.dto;
 
 import lombok.Getter;
 
