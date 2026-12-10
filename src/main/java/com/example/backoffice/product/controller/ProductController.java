@@ -30,9 +30,9 @@ public class ProductController {
             HttpSession session,
             @Valid @RequestBody CreateProductRequest request) {
 
-        AdminSessionUserDto loginAdmin = SessionUtil.getLoginAdmin(session);
+        AdminSessionUserDto admin = SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
 
-        CreateProductResponse response = productService.save(loginAdmin.adminId(), request);
+        CreateProductResponse response = productService.save(admin.adminId(), request);
         return ApiResponseDto.created("상품을 등록했습니다.", response);
     }
 
@@ -42,7 +42,7 @@ public class ProductController {
             @PathVariable Long productId,
             @Valid @RequestBody UpdateProductRequest request) {
 
-        SessionUtil.getLoginAdmin(session);
+        SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
 
         UpdateProductResponse response = productService.update(productId, request);
         return ApiResponseDto.ok("상품 정보를 수정했습니다.", response);
