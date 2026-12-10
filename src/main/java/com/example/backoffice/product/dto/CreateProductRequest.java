@@ -7,6 +7,7 @@ import lombok.Getter;
 @Getter
 public class CreateProductRequest {
 
+    @NotBlank
     private Long adminId;
     @NotBlank(message = "상품명을 입력하세요.")
     private String name;
