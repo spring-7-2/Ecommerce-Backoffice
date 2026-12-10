@@ -1,5 +1,6 @@
 package com.example.backoffice.dto;
 
+import com.example.backoffice.entity.ProductCategory;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
@@ -7,12 +8,14 @@ import lombok.Getter;
 public class CreateProductRequest {
 
     private Long adminId;
-    @NotBlank
+    @NotBlank(message = "상품명을 입력하세요.")
     private String name;
     @NotBlank(message = "상품 카테고리를 입력하세요.")
-    private String category;
-
+    private ProductCategory category;
+    @NotBlank(message = "가격을 입력하세요.")
     private Integer price;
+    @NotBlank(message = "수량을 입력하세요.")
     private Integer stock;
+    @NotBlank(message = "상태를 입력하세요.")
     private String status;
 }

@@ -2,6 +2,9 @@ package com.example.backoffice.dto;
 
 import lombok.Getter;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 @Getter
 public class CreateProductResponse {
 
@@ -11,13 +14,15 @@ public class CreateProductResponse {
     private final Integer price;
     private final Integer stock;
     private final String status;
+    private final LocalDateTime createdAt;
 
-    public CreateProductResponse(Long id, String name, String category, Integer price, Integer stock, String status) {
+    public CreateProductResponse(Long id, String name, String category, Integer price, Integer stock, String status, LocalDateTime createdAt) {
         this.id = id;
         this.name = name;
         this.category = category;
         this.price = price;
         this.stock = stock;
         this.status = status;
+        this.createdAt = createdAt;
     }
 }

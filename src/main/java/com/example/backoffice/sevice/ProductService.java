@@ -16,14 +16,14 @@ public class ProductService {
 
     @Transactional
     public CreateProductResponse save(CreateProductRequest request) {
+
         Product product = new Product(
                 request.getName(),
-                request.getCategory(),
+                request.getCategory().name(),
                 request.getPrice(),
                 request.getStock(),
                 request.getStatus()
         );
-
         Product saved = productRepository.save(product);
         return new CreateProductResponse(
                 saved.getId(),
@@ -31,7 +31,8 @@ public class ProductService {
                 saved.getCategory(),
                 saved.getPrice(),
                 saved.getStock(),
-                saved.getStatus()
+                saved.getStatus(),
+                saved.getCreatedAt()
         );
     }
 }

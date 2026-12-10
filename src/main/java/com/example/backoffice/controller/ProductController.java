@@ -4,6 +4,7 @@ import com.example.backoffice.common.dto.ApiResponseDto;
 import com.example.backoffice.dto.CreateProductRequest;
 import com.example.backoffice.dto.CreateProductResponse;
 import com.example.backoffice.sevice.ProductService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
@@ -21,8 +22,7 @@ public class ProductController {
 
     @PostMapping("/api/products")
     public ResponseEntity<ApiResponseDto<CreateProductResponse>> createProduct(
-            @SessionAttribute
-            @RequestBody CreateProductRequest request) {
+            @Valid @RequestBody CreateProductRequest request) {
         CreateProductResponse response = productService.save(request);
         return ApiResponseDto.created("상품을 등록했습니다.", response);
     }
