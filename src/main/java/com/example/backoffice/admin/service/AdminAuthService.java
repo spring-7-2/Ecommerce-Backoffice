@@ -3,7 +3,9 @@ package com.example.backoffice.admin.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.backoffice.admin.dto.AdminLoginRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
+import com.example.backoffice.admin.dto.AdminSessionUserDto;
 import com.example.backoffice.admin.dto.AdminSignupRequestDto;
 import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.admin.repository.AdminRepository;
@@ -21,13 +23,14 @@ public class AdminAuthService {
 
     @Transactional
     public AdminResponseDto signup(AdminSignupRequestDto requestDto) {
-        if (adminRepository.existsByEmail(requestDto.email().trim().toLowerCase())) {
+        String normalizedEmail = requestDto.email().trim().toLowerCase();
+        if (adminRepository.existsByEmail(normalizedEmail)) {
             throw new BusinessException(ErrorCode.DUPLICATE_ADMIN_EMAIL);
         }
 
         Admin admin = Admin.builder()
             .name(requestDto.name())
-            .email(requestDto.email())
+            .email(normalizedEmail)
             .password(passwordEncoder.encode(requestDto.password()))
             .phone(requestDto.phone())
             .role(requestDto.role())
@@ -35,5 +38,31 @@ public class AdminAuthService {
         
         Admin savedAdmin = adminRepository.save(admin);
         return AdminResponseDto.from(savedAdmin);
+    }
+
+    @Transactional(readOnly = true)
+    public AdminSessionUserDto login(AdminLoginRequestDto requestDto) {
+        String normalizedEmail = requestDto.email().trim().toLowerCase();
+
+        Admin admin = adminRepository.findByEmail(normalizedEmail)
+            .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_LOGIN_INFO));
+
+        if (!passwordEncoder.matches(requestDto.password(), admin.getPassword())) {
+            throw new BusinessException(ErrorCode.INVALID_LOGIN_INFO);
+        }
+
+        validateAdminStatus(admin);
+
+        return new AdminSessionUserDto(admin);
+    }
+
+    private void validateAdminStatus(Admin admin) {
+        switch (admin.getStatus()) {
+            case ACTIVE -> {}
+            case INACTIVE -> throw new BusinessException(ErrorCode.ADMIN_INACTIVE);
+            case PENDING -> throw new BusinessException(ErrorCode.ADMIN_PENDING_APPROVAL);
+            case REJECTED -> throw new BusinessException(ErrorCode.ADMIN_REJECTED);
+            case SUSPENDED -> throw new BusinessException(ErrorCode.ADMIN_SUSPENDED);
+        }
     }
 }

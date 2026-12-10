@@ -6,11 +6,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.backoffice.admin.dto.AdminLoginRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
+import com.example.backoffice.admin.dto.AdminSessionUserDto;
 import com.example.backoffice.admin.dto.AdminSignupRequestDto;
 import com.example.backoffice.admin.service.AdminAuthService;
 import com.example.backoffice.common.dto.ApiResponseDto;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -18,6 +21,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RequestMapping("/api/admins")
 public class AdminAuthController {
+    private static final int SESSION_TIMEOUT_SECOND = 86400;    // 24시간
+
     private final AdminAuthService adminAuthService;
 
     @PostMapping("/signup")
@@ -26,5 +31,24 @@ public class AdminAuthController {
     ) {
         AdminResponseDto responseDto = adminAuthService.signup(requestDto);
         return ApiResponseDto.created("관리자 계정 등록 신청이 완료되었습니다.", responseDto);
-    }    
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponseDto<AdminSessionUserDto>> login(
+        @Valid @RequestBody AdminLoginRequestDto requestDto,
+        HttpSession session
+    ) {
+        AdminSessionUserDto responseDto = adminAuthService.login(requestDto);
+
+        session.setMaxInactiveInterval(SESSION_TIMEOUT_SECOND);
+        session.setAttribute("LOGIN_ADMIN", responseDto);
+
+        return ApiResponseDto.ok("로그인되었습니다.", responseDto);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponseDto<Void>> logout(HttpSession session) {
+        session.invalidate();
+        return ApiResponseDto.ok("로그아웃되었습니다.");
+    }
 }
