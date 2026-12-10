@@ -17,7 +17,8 @@ public class Product extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private String category;
+    @Enumerated(EnumType.STRING)
+    private ProductCategory category;
     private Integer price;
     private Integer stock;
     private String status;
@@ -26,7 +27,7 @@ public class Product extends BaseEntity {
     @JoinColumn(name = "admin_id", nullable = false)
     private Admin admin;
 
-    public Product(String name, String category, Integer price, Integer stock, String status, Admin admin) {
+    public Product(String name, ProductCategory category, Integer price, Integer stock, String status, Admin admin) {
         this.name = name;
         this.category = category;
         this.price = price;
@@ -38,7 +39,7 @@ public class Product extends BaseEntity {
     public void updateProductName(String name) {
         this.name = name;
     }
-    public void updateProductCategory(String category) {
+    public void updateProductCategory(ProductCategory category) {
         this.category = category;
     }
     public void updateProductPrice(Integer price) {

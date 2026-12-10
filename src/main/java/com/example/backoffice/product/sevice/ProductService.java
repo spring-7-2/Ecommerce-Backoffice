@@ -1,5 +1,8 @@
 package com.example.backoffice.product.sevice;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.admin.repository.AdminRepository;
 import com.example.backoffice.common.exception.BusinessException;
@@ -9,12 +12,9 @@ import com.example.backoffice.product.dto.CreateProductResponse;
 import com.example.backoffice.product.dto.UpdateProductRequest;
 import com.example.backoffice.product.dto.UpdateProductResponse;
 import com.example.backoffice.product.entity.Product;
-import com.example.backoffice.product.entity.ProductCategory;
 import com.example.backoffice.product.repository.ProductRepository;
-import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -30,7 +30,7 @@ public class ProductService {
         );
         Product product = new Product(
                 request.getName(),
-                request.getCategory().name(),
+                request.getCategory(),
                 request.getPrice(),
                 request.getStock(),
                 request.getStatus(),
@@ -57,7 +57,7 @@ public class ProductService {
             product.updateProductName(request.getName());
         }
         if (request.getCategory() != null) {
-            product.updateProductCategory(request.getCategory().name());
+            product.updateProductCategory(request.getCategory());
         }
         if (request.getPrice() != null) {
             product.updateProductPrice(request.getPrice());
@@ -65,7 +65,7 @@ public class ProductService {
         return new UpdateProductResponse(
                 product.getId(),
                 product.getName(),
-                ProductCategory.valueOf(product.getName()),
+                product.getCategory(),
                 product.getPrice()
         );
     }

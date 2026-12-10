@@ -1,9 +1,8 @@
 package com.example.backoffice.product.dto;
 
 import com.example.backoffice.product.entity.ProductCategory;
-import lombok.Getter;
 
-import java.time.LocalDateTime;
+import lombok.Getter;
 
 @Getter
 public class UpdateProductResponse {
