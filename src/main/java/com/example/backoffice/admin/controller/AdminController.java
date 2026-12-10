@@ -1,12 +1,18 @@
 package com.example.backoffice.admin.controller;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.backoffice.admin.dto.AdminListResponseDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
 import com.example.backoffice.admin.dto.AdminRoleUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminSessionUserDto;
@@ -25,6 +31,14 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/admins")
 public class AdminController {
     private final AdminService adminService;
+
+    @GetMapping
+    public ResponseEntity<ApiResponseDto<Page<AdminListResponseDto>>> getAdmins(
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {        
+        Page<AdminListResponseDto> responseDto = adminService.getAdmins(pageable);
+        return ApiResponseDto.ok("관리자 목록을 조회했습니다.", responseDto);
+    }
 
     @PatchMapping("/{adminId}/role")
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> updateRole(
