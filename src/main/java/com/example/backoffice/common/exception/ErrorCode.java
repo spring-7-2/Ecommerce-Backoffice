@@ -12,12 +12,19 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum ErrorCode {
+    // 공통
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "E001", "입력값이 올바르지 않습니다."),
-    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "A001", "인증이 필요합니다."),
-    FORBIDDEN(HttpStatus.FORBIDDEN, "A002", "접근 권한이 없습니다."),
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "E002", "대상을 찾을 수 없습니다."),
     CONFLICT(HttpStatus.CONFLICT, "E003", "요청이 현재 상태와 충돌합니다."),
-    INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "E999", "서버 내부 오류가 발생했습니다.");
+    INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "E999", "서버 내부 오류가 발생했습니다."),
+    // 관리자 / 인증
+    DUPLICATE_ADMIN_EMAIL(HttpStatus.CONFLICT, "A001", "이미 등록된 이메일입니다."),
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "A002", "이메일 또는 비밀번호가 일치하지 않습니다."),
+    ADMIN_PENDING_APPROVAL(HttpStatus.FORBIDDEN, "A003", "계정 승인대기 중입니다."),
+    ADMIN_REJECTED(HttpStatus.FORBIDDEN, "A004", "계정 신청이 거부되었습니다."),
+    ADMIN_SUSPENDED(HttpStatus.FORBIDDEN, "A005", "계정이 정지되었습니다."),
+    ADMIN_INACTIVE(HttpStatus.FORBIDDEN, "A006", "계정이 비활성화되었습니다."),
+    ADMIN_UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "A007", "로그인이 필요합니다.");
 
     private final HttpStatus httpStatus;    // HTTP 응답 상태 코드
     private final String code;              // 식별용 에러 코드
