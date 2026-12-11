@@ -3,6 +3,8 @@ package com.example.backoffice.product.service;
 import com.example.backoffice.product.dto.*;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +16,8 @@ import com.example.backoffice.product.entity.Product;
 import com.example.backoffice.product.repository.ProductRepository;
 
 import lombok.RequiredArgsConstructor;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -123,5 +127,11 @@ public class ProductService {
                 product.getStatus(),
                 product.getCreatedAt()
         );
+    }
+
+    @Transactional
+    public Page<GetProductResponse> getAll(String keyword, int page, int size, String sort, String order) {
+        PageRequest request = PageRequest.of(page - 1, size);
+        return productRepository.searchProducts(keyword, sort, order, request).map(GetProductResponse::from);
     }
 }

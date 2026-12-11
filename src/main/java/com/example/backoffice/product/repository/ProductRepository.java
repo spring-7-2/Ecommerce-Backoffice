@@ -1,10 +1,45 @@
 package com.example.backoffice.product.repository;
 
 import com.example.backoffice.product.entity.Product;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
     Optional<Product> findByIdAndIsDeletedFalse(Long productId);
+    @Query(
+            value = """
+                select p
+                from Product p
+                where p.isDeleted = false
+                  and (:keyword is null
+                       or lower(p.name) like lower(concat('%', :keyword, '%')))
+                order by
+                    case when :sort = 'price' and :order = 'asc' then p.price end asc,
+                    case when :sort = 'price' and :order = 'desc' then p.price end desc,
+                    case when :sort = 'stock' and :order = 'asc' then p.stock end asc,
+                    case when :sort = 'stock' and :order = 'desc' then p.stock end desc,
+                    case when :sort = 'created' and :order = 'asc' then p.createdAt end asc,
+                    case when :sort = 'created' and :order = 'desc' then p.createdAt end desc,
+                    p.id asc
+                """,
+            countQuery = """
+                select count(p)
+                from Product p
+                where p.isDeleted = false
+                  and (:keyword is null
+                       or lower(p.name) like lower(concat('%', :keyword, '%')))
+                """
+    )
+    Page<Product> searchProducts(
+            @Param("keyword") String keyword,
+            @Param("sort") String sort,
+            @Param("order") String order,
+            Pageable pageable
+    );
 }
+

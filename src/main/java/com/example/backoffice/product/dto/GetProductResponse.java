@@ -1,5 +1,6 @@
 package com.example.backoffice.product.dto;
 
+import com.example.backoffice.product.entity.Product;
 import com.example.backoffice.product.entity.ProductCategory;
 import com.example.backoffice.product.entity.ProductStatus;
 import lombok.Getter;
@@ -25,5 +26,17 @@ public class GetProductResponse {
         this.stock = stock;
         this.status = status;
         this.createdAt = createdAt;
+    }
+
+    public static GetProductResponse from(Product product) {
+        return new GetProductResponse(
+                product.getId(),
+                product.getName(),
+                product.getCategory(),
+                product.getPrice(),
+                product.getStock(),
+                product.getStatus(),
+                product.getCreatedAt()
+        );
     }
 }

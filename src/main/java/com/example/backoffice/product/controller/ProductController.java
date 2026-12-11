@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.Response;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -96,17 +97,16 @@ public class ProductController {
     }
 
     @GetMapping("/api/products")
-    public ResponseEntity<ApiResponseDto<List<GetProductResponse>>> getProducts(
+    public ResponseEntity<ApiResponseDto<Page<GetProductResponse>>> getProducts(
             HttpSession session,
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "createdAt") String sort,
-            @RequestParam(defaultValue = "order") String order,
-            @RequestParam(required = false) ProductCategory productCategory,
-            @RequestParam(required = false) ProductStatus productStatus
+            @RequestParam(defaultValue = "order") String order
             ) {
         SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
 
+        productService.getAll(keyword, page, size, sort, order);
     }
 }

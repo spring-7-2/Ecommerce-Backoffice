@@ -70,7 +70,7 @@ public class Product extends BaseWithDeleteEntity {
         syncStatusWithStock();
     }
 
-        private void syncStatusWithStock() {
+    private void syncStatusWithStock() {
         if (this.status.equals(ProductStatus.DISCONTINUED)) {
             return;
         }
