@@ -3,13 +3,14 @@ package com.example.backoffice.customer.service;
 
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
-import com.example.backoffice.customer.dto.CustomerGetResponseDto;
-import com.example.backoffice.customer.dto.CustomerUpdateRequest;
-import com.example.backoffice.customer.dto.CustomerUpdateResponse;
-import com.example.backoffice.customer.dto.CustomerUpdateStatusRequest;
+import com.example.backoffice.customer.dto.*;
 import com.example.backoffice.customer.entity.Customer;
 import com.example.backoffice.customer.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,16 +24,46 @@ public class CustomerService {
 
     // 고객 리스트 조회
     @Transactional(readOnly = true)
-    public List<CustomerGetResponseDto> getCustomers(String keyword) {
+    public CustomerGetListResponseDto getCustomers(
+            String keyword,
+            int page,
+            int size
+    ) {
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by("id"));
+
         // 1. 고객 조회
-        List<Customer> customers;
-        if (keyword == null) {
-            customers = customerRepository.findAll();
+        Page<Customer> customers;
+        if (keyword == null || keyword.isBlank()) {
+            customers = customerRepository.findAll(pageable);
         } else {
-            customers = customerRepository.findByNameContainingOrEmailContaining(keyword, keyword);
+            customers = customerRepository
+                    .findByNameContainingOrEmailContaining(
+                            keyword,
+                            keyword,
+                            pageable
+                    );
         }
         // 2. 고객 Entity를 DTO로 변환
-        return customers.stream().map(customer -> new CustomerGetResponseDto(customer.getId(), customer.getName(), customer.getEmail(), customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt())).toList();
+        List<CustomerGetResponseDto> result = customers.stream()
+                .map(customer -> new CustomerGetResponseDto(
+                        customer.getId(),
+                        customer.getName(),
+                        customer.getEmail(),
+                        customer.getPhoneNumber(),
+                        customer.getStatus(),
+                        customer.getCreatedAt()
+                ))
+                .toList();
+        // 3. 페이징 정보 생성
+        CustomerGetListResponseDto.Pagination pagination =
+                new CustomerGetListResponseDto.Pagination(
+                        customers.getNumber() + 1,
+                        customers.getSize(),
+                        customers.getTotalElements(),
+                        customers.getTotalPages()
+                );
+
+        return new CustomerGetListResponseDto(result, pagination);
     }
 
     // 고객 상세 조회
@@ -59,6 +90,7 @@ public class CustomerService {
     }
 
     //고객 삭제
+    @Transactional
     public void delete(Long customerId) {
         Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new BusinessException(ErrorCode.CUSTOMER_NOT_FOUND));
         customerRepository.delete(customer);

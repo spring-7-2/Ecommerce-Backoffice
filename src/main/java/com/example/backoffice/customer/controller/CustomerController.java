@@ -2,16 +2,12 @@ package com.example.backoffice.customer.controller;
 
 
 import com.example.backoffice.common.dto.ApiResponseDto;
-import com.example.backoffice.customer.dto.CustomerGetResponseDto;
-import com.example.backoffice.customer.dto.CustomerUpdateRequest;
-import com.example.backoffice.customer.dto.CustomerUpdateResponse;
-import com.example.backoffice.customer.dto.CustomerUpdateStatusRequest;
+import com.example.backoffice.customer.dto.*;
 import com.example.backoffice.customer.service.CustomerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -22,9 +18,13 @@ public class CustomerController {
 
     // 고객 리스트 조회
     @GetMapping("/api/customers")
-    public ResponseEntity<ApiResponseDto<List<CustomerGetResponseDto>>> getCustomers(@RequestParam(required = false) String keyword) {
-        List<CustomerGetResponseDto> result = customerService.getCustomers(keyword);
-        return ApiResponseDto.ok("조회가 완료 되었습니다",result);
+    public ResponseEntity<ApiResponseDto<CustomerGetListResponseDto>> getCustomers(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        CustomerGetListResponseDto result = customerService.getCustomers(keyword, page, size);
+        return ApiResponseDto.ok("조회가 완료되었습니다.", result);
     }
 
     // 고객 상세 조회
