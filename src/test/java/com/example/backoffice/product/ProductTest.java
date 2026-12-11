@@ -38,7 +38,6 @@ public class ProductTest {
 
     }
 
-
     @BeforeEach
     void setUp() {
         Admin admin = adminRepository.save(new Admin(
@@ -57,5 +56,25 @@ public class ProductTest {
                 ProductStatus.ON_SALE,
                 admin
         ));
+
+        productRepository.saveAndFlush(new Product(
+                "아이폰 18",
+                ProductCategory.ELECTRONIC,
+                1_800_000,
+                20,
+                ProductStatus.ON_SALE,
+                admin
+        ));
+
+        productRepository.saveAndFlush(new Product(
+                "가방",
+                ProductCategory.FASHION,
+                50_000,
+                10,
+                ProductStatus.ON_SALE,
+                admin
+        ));
+
+
     }
 }

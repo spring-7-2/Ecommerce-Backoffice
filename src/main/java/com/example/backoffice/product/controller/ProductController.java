@@ -107,6 +107,7 @@ public class ProductController {
             ) {
         SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
 
-        productService.getAll(keyword, page, size, sort, order);
+        Page<GetProductResponse> all = productService.getAll(keyword, page, size, sort, order);
+        return ApiResponseDto.ok("리스트를 조회했습니다.", all);
     }
 }
