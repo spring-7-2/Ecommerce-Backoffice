@@ -2,6 +2,7 @@ package com.example.backoffice.product.entity;
 
 import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.common.entity.BaseEntity;
+import com.example.backoffice.common.entity.BaseWithDeleteEntity;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
 import jakarta.persistence.*;
@@ -13,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @Table(name = "products")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Product extends BaseEntity {
+public class Product extends BaseWithDeleteEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -69,7 +70,7 @@ public class Product extends BaseEntity {
         syncStatusWithStock();
     }
 
-    private void syncStatusWithStock() {
+        private void syncStatusWithStock() {
         if (this.status.equals(ProductStatus.DISCONTINUED)) {
             return;
         }

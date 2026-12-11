@@ -49,7 +49,7 @@ public class ProductService {
 
     @Transactional
     public UpdateProductResponse update(Long productId, UpdateProductRequest request) {
-        Product product = productRepository.findById(productId).orElseThrow(
+        Product product = productRepository.findByIdAndIsDeletedFalse(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
         );
         if (request.getName() != null) {
@@ -71,7 +71,7 @@ public class ProductService {
 
     @Transactional
     public UpdateProductStatusResponse updateStatus(Long productId, UpdateProductStatusRequest request) {
-        Product product = productRepository.findById(productId).orElseThrow(
+        Product product = productRepository.findByIdAndIsDeletedFalse(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
         );
         if (request == null || request.getStatus() == null) {
@@ -89,7 +89,7 @@ public class ProductService {
 
     @Transactional
     public UpdateProductStockResponse updateStock(Long productId, UpdateProductStockRequest request) {
-        Product product = productRepository.findById(productId).orElseThrow(
+        Product product = productRepository.findByIdAndIsDeletedFalse(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
         );
         product.changeStock(request.getStockDelta());
@@ -106,12 +106,12 @@ public class ProductService {
         Product product = productRepository.findById(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
         );
-        productRepository.delete(product);
+        product.delete();
     }
 
     @Transactional
     public GetProductResponse getProduct(Long productId) {
-        Product product = productRepository.findById(productId).orElseThrow(
+        Product product = productRepository.findByIdAndIsDeletedFalse(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
         );
         return new GetProductResponse(
