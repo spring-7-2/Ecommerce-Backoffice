@@ -32,13 +32,13 @@ public class AdminService {
         Page<Admin> admins;
 
         if (role != null && status != null) {
-            admins = adminRepository.findAllByRoleAndStatus(role, status, pageable);
+            admins = adminRepository.findAllByRoleAndStatusAndIsDeletedFalse(role, status, pageable);
         } else if (role != null) {
-            admins = adminRepository.findAllByRole(role, pageable);
+            admins = adminRepository.findAllByRoleAndIsDeletedFalse(role, pageable);
         } else if (status != null) {
-            admins = adminRepository.findAllByStatus(status, pageable);
+            admins = adminRepository.findAllByStatusAndIsDeletedFalse(status, pageable);
         } else {
-            admins = adminRepository.findAll(pageable);
+            admins = adminRepository.findAllByIsDeletedFalse(pageable);
         }
         
         return admins.map(AdminListResponseDto::from);
