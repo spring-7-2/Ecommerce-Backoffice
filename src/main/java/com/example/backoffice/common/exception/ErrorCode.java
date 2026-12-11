@@ -28,8 +28,12 @@ public enum ErrorCode {
     ADMIN_FORBIDDEN(HttpStatus.FORBIDDEN, "A008", "해당 작업에 대한 권한이 없습니다."),
     // 고객
     CUSTOMER_NOT_FOUND(HttpStatus.NOT_FOUND, "C001", "존재하지 않는 고객입니다."),
-    DUPLICATE_CUSTOMER_EMAIL(HttpStatus.CONFLICT, "C002", "이미 등록된 고객 이메일입니다.");
+    DUPLICATE_CUSTOMER_EMAIL(HttpStatus.CONFLICT, "C002", "이미 등록된 고객 이메일입니다."),
 
+    // 주문
+    ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "O001", "존재하지 않는 주문입니다."),
+    INVALID_ORDER_STATUS_TRANSITION(HttpStatus.CONFLICT, "O002", "변경할 수 없는 주문 상태입니다."),
+    ORDER_CANCEL_NOT_ALLOWED(HttpStatus.CONFLICT, "O003", "준비중인 주문만 취소할 수 있습니다.");
     private final HttpStatus httpStatus;    // HTTP 응답 상태 코드
     private final String code;              // 식별용 에러 코드
     private final String message;           // 기본 클라이언트 안내 메시지
