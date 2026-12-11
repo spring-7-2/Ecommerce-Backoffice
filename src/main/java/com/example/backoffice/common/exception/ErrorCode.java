@@ -31,6 +31,8 @@ public enum ErrorCode {
     ADMIN_NOT_FOUND(HttpStatus.NOT_FOUND, "A010", "해당 관리자 계정이 존재하지 않습니다."),
     INVALID_ADMIN_ROLE_CHANGE(HttpStatus.CONFLICT, "A011", "이미 해당 역할입니다."),
     SELF_ADMIN_MODIFICATION_NOT_ALLOWED(HttpStatus.FORBIDDEN, "A012", "자기 자신의 역할이나 상태는 변경할 수 없습니다."),
+    INVALID_PASSWORD(HttpStatus.UNAUTHORIZED, "A013", "비밀번호가 일치하지 않습니다."),
+    SAME_PASSWORD_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "A014", "현재 비밀번호와 동일한 비밀번호로 변경할 수 없습니다."),
   
     // 고객
     CUSTOMER_NOT_FOUND(HttpStatus.NOT_FOUND, "C001", "존재하지 않는 고객입니다."),

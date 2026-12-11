@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.backoffice.admin.dto.AdminListResponseDto;
+import com.example.backoffice.admin.dto.AdminPasswordUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
 import com.example.backoffice.admin.dto.AdminRoleUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminSessionUserDto;
@@ -66,5 +67,15 @@ public class AdminController {
         AdminSessionUserDto loginAdmin = SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
         AdminResponseDto responseDto = adminService.updateStatus(loginAdmin.adminId(), adminId, requestDto);
         return ApiResponseDto.ok("관리자 상태가 변경되었습니다.", responseDto);
+    }
+
+    @PatchMapping("/me/password")
+    public ResponseEntity<ApiResponseDto<Void>> updateMyPassword(
+            @Valid @RequestBody AdminPasswordUpdateRequestDto requestDto,
+            HttpSession session
+    ) {
+        AdminSessionUserDto loginAdmin = SessionUtil.getLoginAdmin(session);
+        adminService.updatePassword(loginAdmin.adminId(), requestDto);
+        return ApiResponseDto.ok("비밀번호가 변경되었습니다.", null);
     }
 }
