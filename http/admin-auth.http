@@ -1,16 +1,16 @@
 @host = http://localhost:8080
-@adminId = 3
+@adminId = 2
 
 ### 1. 관리자 계정 생성 (필요할 때만 실행)
 POST {{host}}/api/admins/signup
 Content-Type: application/json
 
 {
-    "name": "test2",
-    "email": "test2@example.com",
+    "name": "test1",
+    "email": "test1@example.com",
     "password": "1q2w3e4r",
     "phone": "010-1234-3322",
-    "role": 2
+    "role": 1
 }
 
 ### 2. 관리자 로그인
@@ -52,16 +52,7 @@ Content-Type: application/json
   "status": "INACTIVE"
 }
 
-### 8. 관리자 비밀번호 변경
-PATCH {{host}}/api/admins/me/password
-Content-Type: application/json
-
-{
-  "newPassword": "1234qwer",
-  "currentPassword": "1q2w3e4r"
-}
-
-# 9. 관리자 목록 조회
+# 8. 관리자 목록 조회
 ### 전체 목록 조회 (기본 size=10, createdAt DESC)
 GET {{host}}/api/admins
 
@@ -69,13 +60,16 @@ GET {{host}}/api/admins
 GET {{host}}/api/admins?page=0&size=5&sort=id,asc
 
 ### 역할 + 상태 복합 필터 조회
-GET {{host}}/api/admins?role=CS_ADMIN&status=ACTIVE&page=0&size=10
+GET {{host}}/api/admins?role=OPERATION_ADMIN&status=ACTIVE&page=0&size=10
 
 ### 잘못된 Enum 값 입력 시 (MethodArgumentTypeMismatchException -> INVALID_INPUT 기대)
 GET {{host}}/api/admins?role=INVALID_ROLE
 
-### 10. 관리자 단건 조회
-GET {{host}}/api/admins/{{adminId}}
+### 9. 관리자 비밀번호 변경
+PATCH {{host}}/api/admins/me/password
+Content-Type: application/json
 
-### 11. 관리자 삭제
-DELETE {{host}}/api/admins/{{adminId}}
+{
+  "newPassword": "1234qwer",
+  "currentPassword": "1q2w3e4r"
+}

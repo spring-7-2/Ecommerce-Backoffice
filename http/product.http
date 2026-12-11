@@ -1,0 +1,35 @@
+@host = http://localhost:8080
+@email = test@example.com
+@password = 1q2w3e4r
+
+### 1. 관리자 로그인
+POST {{host}}/api/admins/login
+Content-Type: application/json
+
+{
+    "email": "{{email}}",
+    "password": "{{password}}"
+}
+
+### 2. 상품 생성
+POST {{host}}/api/products
+Content-Type: application/json
+
+{
+    "adminId": 1,
+    "name": "테스트 상품",    
+    "category": "ELECTRONIC",
+    "price": 10000,
+    "stock": 50,
+    "status": "ON_SALE"
+}
+
+### 3. 상품 수정
+PATCH {{host}}/api/products/1
+Content-Type: application/json
+
+{
+    "name": "수정된 상품명",
+    "category": "ELECTRONIC",
+    "price": 20000
+}
