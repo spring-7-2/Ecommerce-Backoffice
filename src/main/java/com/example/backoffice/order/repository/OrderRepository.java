@@ -1,16 +1,46 @@
 package com.example.backoffice.order.repository;
 
 import com.example.backoffice.order.entity.Order;
+import com.example.backoffice.order.entity.OrderStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /**
  * 주문 데이터의 조회 및 저장을 담당하는 Repository
  *
  * JpaRepository를 상속하여 기본적인 CRUD 기능을 제공한다.
- * 주문 검색 및 필터링에 필요한 조회 메서드는 추후 추가한다.
+ * 주문 검색, 상태 필터링 및 페이징 기능을 제공한다.
  */
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
     // 주문번호 중복 여부 확인
     boolean existsByOrderNumber(String orderNumber);
+
+    /**
+     * 주문 목록 검색 및 필터링
+     *
+     * 주문번호 또는 고객명으로 검색할 수 있다.
+     * 고객 ID와 주문 상태를 선택적으로 필터링한다.
+     * 검색 조건이 NULL이면 해당 조건을 적용하지 않는다.
+     * Pageable을 통해 페이징 및 정렬을 처리한다.
+     */
+    @Query("""
+            SELECT o
+            FROM Order o
+            JOIN o.customer c
+            WHERE (:keyword IS NULL
+                OR o.orderNumber LIKE CONCAT('%', :keyword, '%')
+                OR c.name LIKE CONCAT('%', :keyword, '%'))
+            AND (:customerId IS NULL OR c.id = :customerId)
+            AND (:status IS NULL OR o.status = :status)
+            """)
+    Page<Order> searchOrders(
+            @Param("keyword") String keyword,
+            @Param("customerId") Long customerId,
+            @Param("status") OrderStatus status,
+            Pageable pageable
+    );
 }
