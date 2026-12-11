@@ -8,6 +8,8 @@ import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
 import com.example.backoffice.common.session.SessionUtil;
 import com.example.backoffice.product.dto.*;
+import com.example.backoffice.product.entity.ProductCategory;
+import com.example.backoffice.product.entity.ProductStatus;
 import com.example.backoffice.product.service.ProductService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -16,6 +18,8 @@ import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -89,5 +93,20 @@ public class ProductController {
 
         GetProductResponse response = productService.getProduct(productId);
         return ApiResponseDto.ok("상품을 조회했습니다.", response);
+    }
+
+    @GetMapping("/api/products")
+    public ResponseEntity<ApiResponseDto<List<GetProductResponse>>> getProducts(
+            HttpSession session,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sort,
+            @RequestParam(defaultValue = "order") String order,
+            @RequestParam(required = false) ProductCategory productCategory,
+            @RequestParam(required = false) ProductStatus productStatus
+            ) {
+        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+
     }
 }
