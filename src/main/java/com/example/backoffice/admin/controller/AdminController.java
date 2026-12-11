@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.backoffice.admin.dto.AdminDetailResponseDto;
 import com.example.backoffice.admin.dto.AdminListResponseDto;
 import com.example.backoffice.admin.dto.AdminPasswordUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
@@ -47,6 +49,16 @@ public class AdminController {
         return ApiResponseDto.ok("관리자 목록을 조회했습니다.", responseDto);
     }
 
+    @GetMapping("/{adminId}")
+    public ResponseEntity<ApiResponseDto<AdminDetailResponseDto>> getAdmin(
+            @PathVariable Long adminId,
+            HttpSession session
+    ) {
+        SessionUtil.getLoginAdmin(session);
+        AdminDetailResponseDto responseDto = adminService.getAdmin(adminId);
+        return ApiResponseDto.ok("관리자 상세 정보를 조회했습니다.", responseDto);
+    }
+
     @PatchMapping("/{adminId}/role")
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> updateRole(
             @PathVariable Long adminId,
@@ -77,5 +89,14 @@ public class AdminController {
         AdminSessionUserDto loginAdmin = SessionUtil.getLoginAdmin(session);
         adminService.updatePassword(loginAdmin.adminId(), requestDto);
         return ApiResponseDto.ok("비밀번호가 변경되었습니다.", null);
+    }
+    @DeleteMapping("/{adminId}")
+    public ResponseEntity<ApiResponseDto<Void>> deleteAdmin(
+            @PathVariable Long adminId,
+            HttpSession session
+    ) {
+        AdminSessionUserDto loginAdmin = SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
+        adminService.deleteAdmin(loginAdmin.adminId(), adminId);
+        return ApiResponseDto.ok("관리자가 삭제되었습니다.");
     }
 }

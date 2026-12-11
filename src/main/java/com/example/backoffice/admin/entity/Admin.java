@@ -2,7 +2,7 @@ package com.example.backoffice.admin.entity;
 
 import java.time.LocalDateTime;
 
-import com.example.backoffice.common.entity.BaseEntity;
+import com.example.backoffice.common.entity.BaseWithDeleteEntity;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
 
@@ -23,7 +23,7 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "admins")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Admin extends BaseEntity {
+public class Admin extends BaseWithDeleteEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
