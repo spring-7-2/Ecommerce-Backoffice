@@ -1,0 +1,50 @@
+package com.example.backoffice.product.controller;
+
+import com.example.backoffice.admin.dto.AdminSessionUserDto;
+import com.example.backoffice.admin.entity.AdminRole;
+import com.example.backoffice.admin.entity.AdminStatus;
+import com.example.backoffice.common.dto.ApiResponseDto;
+import com.example.backoffice.common.exception.BusinessException;
+import com.example.backoffice.common.exception.ErrorCode;
+import com.example.backoffice.common.session.SessionUtil;
+import com.example.backoffice.product.dto.CreateProductRequest;
+import com.example.backoffice.product.dto.CreateProductResponse;
+import com.example.backoffice.product.dto.UpdateProductRequest;
+import com.example.backoffice.product.dto.UpdateProductResponse;
+import com.example.backoffice.product.service.ProductService;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.apache.coyote.Response;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequiredArgsConstructor
+public class ProductController {
+
+    private final ProductService productService;
+
+    @PostMapping("/api/products")
+    public ResponseEntity<ApiResponseDto<CreateProductResponse>> createProduct(
+            HttpSession session,
+            @Valid @RequestBody CreateProductRequest request) {
+
+        AdminSessionUserDto admin = SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
+
+        CreateProductResponse response = productService.save(admin.adminId(), request);
+        return ApiResponseDto.created("상품을 등록했습니다.", response);
+    }
+
+    @PatchMapping("/api/products/{productId}")
+    public ResponseEntity<ApiResponseDto<UpdateProductResponse>> updateProduct(
+            HttpSession session,
+            @PathVariable Long productId,
+            @Valid @RequestBody UpdateProductRequest request) {
+
+        SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
+
+        UpdateProductResponse response = productService.update(productId, request);
+        return ApiResponseDto.ok("상품 정보를 수정했습니다.", response);
+    }
+}
