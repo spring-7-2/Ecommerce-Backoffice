@@ -1,11 +1,11 @@
 package com.example.backoffice.admin.service;
 
-import com.example.backoffice.common.config.PasswordEncoder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.backoffice.admin.dto.AdminDetailResponseDto;
 import com.example.backoffice.admin.dto.AdminListResponseDto;
 import com.example.backoffice.admin.dto.AdminPasswordUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
@@ -15,6 +15,7 @@ import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.admin.entity.AdminRole;
 import com.example.backoffice.admin.entity.AdminStatus;
 import com.example.backoffice.admin.repository.AdminRepository;
+import com.example.backoffice.common.config.PasswordEncoder;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
 
@@ -41,6 +42,12 @@ public class AdminService {
         }
         
         return admins.map(AdminListResponseDto::from);
+    }
+
+    @Transactional(readOnly = true)
+    public AdminDetailResponseDto getAdmin(Long adminId) {
+        Admin admin = getValidAdminById(adminId);
+        return AdminDetailResponseDto.from(admin);
     }
 
     @Transactional
@@ -77,9 +84,24 @@ public class AdminService {
         admin.changePassword(passwordEncoder.encode(requestDto.newPassword()));
     }
 
+    @Transactional
+    public void deleteAdmin(Long loginAdminId, Long targetAdminId) {
+        validateNotSelf(loginAdminId, targetAdminId);
+        Admin admin = getValidAdminById(targetAdminId);
+        admin.delete();
+    }
+
     private Admin getAdminById(Long adminId) {
         Admin admin = adminRepository.findById(adminId)
             .orElseThrow(() -> new BusinessException(ErrorCode.ADMIN_NOT_FOUND));
+        return admin;
+    }
+
+    private Admin getValidAdminById(Long adminId) {
+        Admin admin = getAdminById(adminId);
+        if (admin.isDeleted()) {
+            throw new BusinessException(ErrorCode.ADMIN_NOT_FOUND);
+        }
         return admin;
     }
 
