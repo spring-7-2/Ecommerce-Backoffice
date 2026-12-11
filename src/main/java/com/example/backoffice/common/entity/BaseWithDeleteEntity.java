@@ -15,6 +15,9 @@ public class BaseWithDeleteEntity extends BaseEntity {
     private LocalDateTime deletedAt;
 
     public void delete() {
+        if (this.isDeleted) {
+            return;
+        }
         this.isDeleted = true;
         this.deletedAt = LocalDateTime.now();
     }
