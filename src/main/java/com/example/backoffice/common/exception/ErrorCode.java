@@ -17,6 +17,7 @@ public enum ErrorCode {
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "E002", "대상을 찾을 수 없습니다."),
     CONFLICT(HttpStatus.CONFLICT, "E003", "요청이 현재 상태와 충돌합니다."),
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "E999", "서버 내부 오류가 발생했습니다."),
+  
     // 관리자 / 인증
     DUPLICATE_ADMIN_EMAIL(HttpStatus.CONFLICT, "A001", "이미 등록된 이메일입니다."),
     INVALID_LOGIN_INFO(HttpStatus.UNAUTHORIZED, "A002", "이메일 또는 비밀번호가 일치하지 않습니다."),
@@ -26,6 +27,9 @@ public enum ErrorCode {
     ADMIN_INACTIVE(HttpStatus.FORBIDDEN, "A006", "계정이 비활성화되었습니다."),
     ADMIN_UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "A007", "로그인이 필요합니다."),
     ADMIN_FORBIDDEN(HttpStatus.FORBIDDEN, "A008", "해당 작업에 대한 권한이 없습니다."),
+    INVALID_ADMIN_STATUS_TRANSITION(HttpStatus.CONFLICT, "A009", "현재 상태에서는 해당 상태로 변경할 수 없습니다."),
+    ADMIN_NOT_FOUND(HttpStatus.NOT_FOUND, "A010", "해당 관리자 계정이 존재하지 않습니다."),
+  
     // 고객
     CUSTOMER_NOT_FOUND(HttpStatus.NOT_FOUND, "C001", "존재하지 않는 고객입니다."),
     DUPLICATE_CUSTOMER_EMAIL(HttpStatus.CONFLICT, "C002", "이미 등록된 고객 이메일입니다."),

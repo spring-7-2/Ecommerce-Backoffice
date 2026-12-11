@@ -3,6 +3,8 @@ package com.example.backoffice.admin.entity;
 import java.time.LocalDateTime;
 
 import com.example.backoffice.common.entity.BaseEntity;
+import com.example.backoffice.common.exception.BusinessException;
+import com.example.backoffice.common.exception.ErrorCode;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -52,5 +54,24 @@ public class Admin extends BaseEntity {
         this.phone = phone;
         this.role = role;
         this.status = AdminStatus.PENDING;
+    }
+
+    public void approve() {
+        validatePending();
+        this.status = AdminStatus.ACTIVE;
+        this.approvedAt = LocalDateTime.now();
+    }
+
+    public void reject(String rejectReason) {
+        validatePending();
+        this.status = AdminStatus.REJECTED;
+        this.rejectedAt = LocalDateTime.now();
+        this.rejectReason = rejectReason.trim();
+    }
+
+    private void validatePending() {
+        if (this.status != AdminStatus.PENDING) {
+            throw new BusinessException(ErrorCode.INVALID_ADMIN_STATUS_TRANSITION);
+        }
     }
 }
