@@ -5,7 +5,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.AccessLevel;
-
+import com.example.backoffice.customer.entity.Customer;
+import com.example.backoffice.admin.entity.Admin;
 /**
  * 주문 정보를 관리하는 Entity
  *
@@ -28,6 +29,17 @@ public class Order extends BaseEntity {
     // 주문번호 (중복 및 NULL 허용 불가)
     @Column(nullable = false, unique = true, length = 50)
     private String orderNumber;
+    // 주문한 고객 정보 (고객 1 : 주문 N)
+    // 모든 주문에는 반드시 고객 정보가 존재해야 한다.
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
+
+    // 주문을 등록한 관리자 정보 (관리자 1 : 주문 N)
+    // 고객이 직접 주문한 경우 관리자 정보는 NULL을 허용한다.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "admin_id", nullable = true)
+    private Admin admin;
 
     // 주문 수량
     @Column(nullable = false)
@@ -58,14 +70,25 @@ public class Order extends BaseEntity {
      * 주문 당시 상품 단가와 수량을 기준으로 총 금액을 계산하고,
      * 신규 주문의 초기 상태를 PENDING(준비중)으로 설정한다.
      */
+    /**
+     * 주문 객체를 생성하는 정적 팩토리 메서드
+     *
+     * 주문한 고객과 등록 관리자 정보를 연결한다.
+     * 주문 당시 상품 단가와 수량을 기준으로 총 금액을 계산하고,
+     * 신규 주문의 초기 상태를 PENDING(준비중)으로 설정한다.
+     */
     public static Order create(
             String orderNumber,
+            Customer customer,
+            Admin admin,
             Integer quantity,
             Long unitPrice
     ) {
         Order order = new Order();
 
         order.orderNumber = orderNumber;
+        order.customer = customer;
+        order.admin = admin;
         order.quantity = quantity;
         order.unitPrice = unitPrice;
         order.totalPrice = unitPrice * quantity;
