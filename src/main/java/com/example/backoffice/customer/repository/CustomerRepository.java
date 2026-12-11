@@ -29,4 +29,6 @@ public interface CustomerRepository
             CustomerStatus emailStatus,
             Pageable pageable
     );
+    // 이메일 중복 검증
+    boolean existsByEmailAndIdNot(String email, Long customerId);
 }

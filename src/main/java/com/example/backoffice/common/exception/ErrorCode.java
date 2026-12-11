@@ -27,8 +27,8 @@ public enum ErrorCode {
     ADMIN_UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "A007", "로그인이 필요합니다."),
     ADMIN_FORBIDDEN(HttpStatus.FORBIDDEN, "A008", "해당 작업에 대한 권한이 없습니다."),
     // 고객
-    CUSTOMER_NOT_FOUND(HttpStatus.NOT_FOUND, "C001", "존재하지 않는 고객입니다.");
-
+    CUSTOMER_NOT_FOUND(HttpStatus.NOT_FOUND, "C001", "존재하지 않는 고객입니다."),
+    DUPLICATE_CUSTOMER_EMAIL(HttpStatus.CONFLICT, "C002", "이미 등록된 고객 이메일입니다.");
 
     private final HttpStatus httpStatus;    // HTTP 응답 상태 코드
     private final String code;              // 식별용 에러 코드
