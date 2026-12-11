@@ -40,7 +40,7 @@ public class ProductController {
             @PathVariable Long productId,
             @Valid @RequestBody UpdateProductRequest request) {
 
-        AdminSessionUserDto admin = SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
 
         UpdateProductResponse response = productService.update(productId, request);
         return ApiResponseDto.ok("상품 정보를 변경했습니다.", response);
@@ -78,5 +78,16 @@ public class ProductController {
         SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
         productService.delete(productId);
         return ApiResponseDto.ok("상품을 삭제했습니다.");
+    }
+
+    @GetMapping("/api/products/{productId}")
+    public ResponseEntity<ApiResponseDto<GetProductResponse>> getProduct(
+            HttpSession session,
+            @PathVariable Long productId
+    ) {
+        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+
+        GetProductResponse response = productService.getProduct(productId);
+        return ApiResponseDto.ok("상품을 조회했습니다.", response);
     }
 }
