@@ -21,9 +21,11 @@ public class CustomerController {
     public ResponseEntity<ApiResponseDto<CustomerGetListResponseDto>> getCustomers(
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction
     ) {
-        CustomerGetListResponseDto result = customerService.getCustomers(keyword, page, size);
+        CustomerGetListResponseDto result = customerService.getCustomers( keyword, page, size, sortBy, direction);
         return ApiResponseDto.ok("조회가 완료되었습니다.", result);
     }
 

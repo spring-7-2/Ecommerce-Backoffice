@@ -27,10 +27,18 @@ public class CustomerService {
     public CustomerGetListResponseDto getCustomers(
             String keyword,
             int page,
-            int size
+            int size,
+            String sortBy,
+            String direction
     ) {
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by("id"));
-
+        // 정렬 기준 설정
+        Sort sort;
+        if (direction.equalsIgnoreCase("asc")) {
+            sort = Sort.by(sortBy).ascending();
+        } else {
+            sort = Sort.by(sortBy).descending();
+        }
+        Pageable pageable = PageRequest.of(page - 1, size, sort);
         // 1. 고객 조회
         Page<Customer> customers;
         if (keyword == null || keyword.isBlank()) {
