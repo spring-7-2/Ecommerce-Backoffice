@@ -35,9 +35,15 @@ public class Customer extends BaseEntity {
 
     // 고객 정보 수정
     public void update(String name, String email, String phoneNumber) {
-        this.name = name;
-        this.email = email;
-        this.phoneNumber = phoneNumber;
+        if (name != null) {
+            this.name = name;
+        }
+        if (email != null) {
+            this.email = email;
+        }
+        if (phoneNumber != null) {
+            this.phoneNumber = phoneNumber;
+        }
     }
 
     // 고객 상태 변경

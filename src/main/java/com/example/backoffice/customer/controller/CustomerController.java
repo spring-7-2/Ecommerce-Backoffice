@@ -5,6 +5,7 @@ import com.example.backoffice.common.dto.ApiResponseDto;
 import com.example.backoffice.customer.dto.*;
 import com.example.backoffice.customer.entity.CustomerStatus;
 import com.example.backoffice.customer.service.CustomerService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -40,7 +41,7 @@ public class CustomerController {
 
     // 고객 정보 수정
     @PatchMapping("/api/customers/{customerId}")
-    public ResponseEntity<ApiResponseDto<CustomerUpdateResponse>> updateCustomer(@PathVariable Long customerId, @RequestBody CustomerUpdateRequest request) {
+    public ResponseEntity<ApiResponseDto<CustomerUpdateResponse>> updateCustomer(@PathVariable Long customerId, @Valid @RequestBody CustomerUpdateRequest request) {
     CustomerUpdateResponse result = customerService.updateCustomer(customerId, request);
     return ApiResponseDto.ok("수정이 완료 되었습니다",result);
     }

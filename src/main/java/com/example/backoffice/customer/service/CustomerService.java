@@ -106,7 +106,8 @@ public class CustomerService {
     public CustomerUpdateResponse updateCustomer(Long customerId, CustomerUpdateRequest request) {
         Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new BusinessException(ErrorCode.CUSTOMER_NOT_FOUND));
         // 이메일 중복 검증
-        if (customerRepository.existsByEmailAndIdNot(request.getEmail(),customerId)) {
+        if (request.getEmail() != null &&
+                customerRepository.existsByEmailAndIdNot(request.getEmail(), customerId)) {
             throw new BusinessException(ErrorCode.DUPLICATE_CUSTOMER_EMAIL);
         }
         customer.update(request.getName(), request.getEmail(), request.getPhoneNumber());
