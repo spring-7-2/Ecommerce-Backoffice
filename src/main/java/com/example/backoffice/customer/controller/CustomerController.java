@@ -3,6 +3,7 @@ package com.example.backoffice.customer.controller;
 
 import com.example.backoffice.common.dto.ApiResponseDto;
 import com.example.backoffice.customer.dto.*;
+import com.example.backoffice.customer.entity.CustomerStatus;
 import com.example.backoffice.customer.service.CustomerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -23,9 +24,10 @@ public class CustomerController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
-            @RequestParam(defaultValue = "desc") String direction
+            @RequestParam(defaultValue = "desc") String direction,
+            @RequestParam(required = false) CustomerStatus status
     ) {
-        CustomerGetListResponseDto result = customerService.getCustomers( keyword, page, size, sortBy, direction);
+        CustomerGetListResponseDto result = customerService.getCustomers( keyword, page, size, sortBy, direction,status);
         return ApiResponseDto.ok("조회가 완료되었습니다.", result);
     }
 

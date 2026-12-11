@@ -5,6 +5,7 @@ import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
 import com.example.backoffice.customer.dto.*;
 import com.example.backoffice.customer.entity.Customer;
+import com.example.backoffice.customer.entity.CustomerStatus;
 import com.example.backoffice.customer.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -29,7 +30,8 @@ public class CustomerService {
             int page,
             int size,
             String sortBy,
-            String direction
+            String direction,
+            CustomerStatus status
     ) {
         // 정렬 기준 설정
         Sort sort;
@@ -42,14 +44,32 @@ public class CustomerService {
         // 1. 고객 조회
         Page<Customer> customers;
         if (keyword == null || keyword.isBlank()) {
-            customers = customerRepository.findAll(pageable);
+            if (status == null) {
+                // 1. 전체 고객 조회
+                customers = customerRepository.findAll(pageable);
+            } else {
+                // 2. 상태만 검색
+                customers = customerRepository.findByStatus(
+                        status, pageable
+                );
+            }
         } else {
-            customers = customerRepository
-                    .findByNameContainingOrEmailContaining(
-                            keyword,
-                            keyword,
-                            pageable
-                    );
+
+            if (status == null) {
+                // 3. 이름 또는 이메일 검색
+                customers = customerRepository
+                        .findByNameContainingOrEmailContaining(
+                                keyword, keyword, pageable
+                        );
+            } else {
+                // 4. 이름 또는 이메일 검색 + 상태 필터
+                customers = customerRepository
+                        .findByNameContainingAndStatusOrEmailContainingAndStatus(
+                                keyword, status,
+                                keyword, status,
+                                pageable
+                        );
+            }
         }
         // 2. 고객 Entity를 DTO로 변환
         List<CustomerGetResponseDto> result = customers.stream()
