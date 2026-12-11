@@ -49,8 +49,13 @@ public class Product extends BaseEntity {
         this.price = price;
     }
 
+
     public void updateProductStatus(ProductStatus productStatus) {
-        this.status = productStatus;
+        if (productStatus == null
+            || (productStatus == ProductStatus.SOLD_OUT && this.stock > 0)
+            || (productStatus == ProductStatus.ON_SALE && this.stock <= 0)) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
         syncStatusWithStock();
     }
 
