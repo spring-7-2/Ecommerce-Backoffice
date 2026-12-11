@@ -88,6 +88,10 @@ public class Admin extends BaseEntity {
         this.status = newStatus;
     }
 
+    public void changePassword(String newPassword) {
+        this.password = newPassword;
+    }
+
     private void validatePending() {
         if (this.status != AdminStatus.PENDING) {
             throw new BusinessException(ErrorCode.INVALID_ADMIN_STATUS_TRANSITION);
