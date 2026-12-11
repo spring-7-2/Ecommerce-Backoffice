@@ -1,11 +1,13 @@
 package com.example.backoffice.admin.service;
 
+import com.example.backoffice.common.config.PasswordEncoder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.backoffice.admin.dto.AdminListResponseDto;
+import com.example.backoffice.admin.dto.AdminPasswordUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
 import com.example.backoffice.admin.dto.AdminRoleUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminStatusUpdateRequestDto;
@@ -21,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class AdminService {
+    private final PasswordEncoder passwordEncoder;
     private final AdminRepository adminRepository;
 
     @Transactional(readOnly = true)
@@ -44,8 +47,7 @@ public class AdminService {
     public AdminResponseDto updateRole(Long loginAdminId, Long targetAdminId, AdminRoleUpdateRequestDto requestDto) {
         validateNotSelf(loginAdminId, targetAdminId);
 
-        Admin admin = adminRepository.findById(targetAdminId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.ADMIN_NOT_FOUND));
+        Admin admin = getAdminById(targetAdminId);
 
         admin.changeRole(requestDto.role());
         return AdminResponseDto.from(admin);
@@ -55,11 +57,30 @@ public class AdminService {
     public AdminResponseDto updateStatus(Long loginAdminId, Long targetAdminId, AdminStatusUpdateRequestDto requestDto) {
         validateNotSelf(loginAdminId, targetAdminId);
 
-        Admin admin = adminRepository.findById(targetAdminId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.ADMIN_NOT_FOUND));
+        Admin admin = getAdminById(targetAdminId);
 
         admin.changeStatus(requestDto.status());
         return AdminResponseDto.from(admin);
+    }
+
+    @Transactional
+    public void updatePassword(Long adminId, AdminPasswordUpdateRequestDto requestDto) {
+        Admin admin = getAdminById(adminId);
+
+        if(!passwordEncoder.matches(requestDto.currentPassword(), admin.getPassword())) {
+            throw new BusinessException(ErrorCode.INVALID_PASSWORD);
+        }
+        if (passwordEncoder.matches(requestDto.newPassword(), admin.getPassword())) {
+            throw new BusinessException(ErrorCode.SAME_PASSWORD_NOT_ALLOWED);
+        }
+
+        admin.changePassword(passwordEncoder.encode(requestDto.newPassword()));
+    }
+
+    private Admin getAdminById(Long adminId) {
+        Admin admin = adminRepository.findById(adminId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.ADMIN_NOT_FOUND));
+        return admin;
     }
 
     private void validateNotSelf(Long loginAdminId, Long targetAdminId) {
