@@ -129,6 +129,10 @@ public class AdminController {
     ) {
         AdminSessionUserDto loginAdmin = SessionUtil.getLoginAdmin(session);
         AdminResponseDto responseDto = adminService.updateInfo(loginAdmin.adminId(), requestDto);
+
+        AdminSessionUserDto updatedSessionAdmin = new AdminSessionUserDto(loginAdmin.adminId(), responseDto.email(), loginAdmin.role());
+        SessionUtil.setLoginAdmin(session, updatedSessionAdmin);
+
         return ApiResponseDto.ok("정보가 변경되었습니다.", responseDto);
     }
 }

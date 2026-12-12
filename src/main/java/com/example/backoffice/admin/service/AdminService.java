@@ -6,12 +6,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.backoffice.admin.dto.AdminDetailResponseDto;
+import com.example.backoffice.admin.dto.AdminInfoUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminListResponseDto;
 import com.example.backoffice.admin.dto.AdminPasswordUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
 import com.example.backoffice.admin.dto.AdminRoleUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminStatusUpdateRequestDto;
-import com.example.backoffice.admin.dto.AdminInfoUpdateRequestDto;
 import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.admin.entity.AdminRole;
 import com.example.backoffice.admin.entity.AdminStatus;
@@ -89,7 +89,15 @@ public class AdminService {
     public AdminResponseDto updateInfo(Long adminId, AdminInfoUpdateRequestDto requestDto) {
         Admin admin = getValidAdminById(adminId);
 
-        admin.updateInfo(requestDto.name(), requestDto.email(), requestDto.phone());
+        String normalizedEmail = null;
+        if (requestDto.email() != null) {
+            normalizedEmail = requestDto.email().trim().toLowerCase();
+            if (normalizedEmail != null && !normalizedEmail.isBlank() && !admin.getEmail().equals(normalizedEmail) && adminRepository.existsByEmail(normalizedEmail)) {
+                throw new BusinessException(ErrorCode.DUPLICATE_ADMIN_EMAIL);
+            }
+        }
+
+        admin.updateInfo(requestDto.name(), normalizedEmail, requestDto.phone());
         return AdminResponseDto.from(admin);
     }
 
