@@ -11,6 +11,7 @@ import com.example.backoffice.admin.dto.AdminPasswordUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
 import com.example.backoffice.admin.dto.AdminRoleUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminStatusUpdateRequestDto;
+import com.example.backoffice.admin.dto.AdminInfoUpdateRequestDto;
 import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.admin.entity.AdminRole;
 import com.example.backoffice.admin.entity.AdminStatus;
@@ -82,6 +83,14 @@ public class AdminService {
         }
 
         admin.changePassword(passwordEncoder.encode(requestDto.newPassword()));
+    }
+
+    @Transactional
+    public AdminResponseDto updateInfo(Long adminId, AdminInfoUpdateRequestDto requestDto) {
+        Admin admin = getValidAdminById(adminId);
+
+        admin.updateInfo(requestDto.name(), requestDto.email(), requestDto.phone());
+        return AdminResponseDto.from(admin);
     }
 
     @Transactional

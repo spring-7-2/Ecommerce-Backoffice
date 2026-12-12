@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.backoffice.admin.dto.AdminDetailResponseDto;
+import com.example.backoffice.admin.dto.AdminInfoUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminListResponseDto;
 import com.example.backoffice.admin.dto.AdminPasswordUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
@@ -81,6 +82,36 @@ public class AdminController {
         return ApiResponseDto.ok("관리자 상태가 변경되었습니다.", responseDto);
     }
 
+    @PatchMapping("/{adminId}/info")
+    public ResponseEntity<ApiResponseDto<AdminResponseDto>> updateInfo(
+            @PathVariable Long adminId,
+            @Valid @RequestBody AdminInfoUpdateRequestDto requestDto,
+            HttpSession session
+    ) {
+        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
+        AdminResponseDto responseDto = adminService.updateInfo(adminId, requestDto);
+        return ApiResponseDto.ok("관리자 정보가 변경되었습니다.", responseDto);
+    }
+
+    @DeleteMapping("/{adminId}")
+    public ResponseEntity<ApiResponseDto<Void>> deleteAdmin(
+            @PathVariable Long adminId,
+            HttpSession session
+    ) {
+        AdminSessionUserDto loginAdmin = SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
+        adminService.deleteAdmin(loginAdmin.adminId(), adminId);
+        return ApiResponseDto.ok("관리자가 삭제되었습니다.");
+    }    
+
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponseDto<AdminDetailResponseDto>> getMyAdmin(
+            HttpSession session
+    ) {
+        AdminSessionUserDto loginAdmin = SessionUtil.getLoginAdmin(session);
+        AdminDetailResponseDto responseDto = adminService.getAdmin(loginAdmin.adminId());
+        return ApiResponseDto.ok("내 상세 정보를 조회했습니다.", responseDto);
+    }
+
     @PatchMapping("/me/password")
     public ResponseEntity<ApiResponseDto<Void>> updateMyPassword(
             @Valid @RequestBody AdminPasswordUpdateRequestDto requestDto,
@@ -90,13 +121,14 @@ public class AdminController {
         adminService.updatePassword(loginAdmin.adminId(), requestDto);
         return ApiResponseDto.ok("비밀번호가 변경되었습니다.", null);
     }
-    @DeleteMapping("/{adminId}")
-    public ResponseEntity<ApiResponseDto<Void>> deleteAdmin(
-            @PathVariable Long adminId,
+
+    @PatchMapping("/me/info")
+    public ResponseEntity<ApiResponseDto<AdminResponseDto>> updateMyInfo(
+            @Valid @RequestBody AdminInfoUpdateRequestDto requestDto,
             HttpSession session
     ) {
-        AdminSessionUserDto loginAdmin = SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
-        adminService.deleteAdmin(loginAdmin.adminId(), adminId);
-        return ApiResponseDto.ok("관리자가 삭제되었습니다.");
+        AdminSessionUserDto loginAdmin = SessionUtil.getLoginAdmin(session);
+        AdminResponseDto responseDto = adminService.updateInfo(loginAdmin.adminId(), requestDto);
+        return ApiResponseDto.ok("정보가 변경되었습니다.", responseDto);
     }
 }
