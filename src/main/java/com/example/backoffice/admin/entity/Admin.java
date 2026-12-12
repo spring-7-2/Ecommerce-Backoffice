@@ -92,6 +92,12 @@ public class Admin extends BaseWithDeleteEntity {
         this.password = newPassword;
     }
 
+    public void updateInfo(String name, String email, String phone) {
+        this.name = updateIfPresent(this.name, name);
+        this.email = updateIfPresent(this.email, email);
+        this.phone = updateIfPresent(this.phone, phone);
+    }
+
     private void validatePending() {
         if (this.status != AdminStatus.PENDING) {
             throw new BusinessException(ErrorCode.INVALID_ADMIN_STATUS_TRANSITION);
@@ -102,5 +108,9 @@ public class Admin extends BaseWithDeleteEntity {
         if (this.status == AdminStatus.PENDING || this.status == AdminStatus.REJECTED) {
             throw new BusinessException(ErrorCode.INVALID_ADMIN_STATUS_TRANSITION);
         }
+    }
+
+    private String updateIfPresent(String oldString, String newString) {
+        return (newString != null && !newString.isBlank()) ? newString : oldString;
     }
 }

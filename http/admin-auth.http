@@ -1,13 +1,13 @@
 @host = http://localhost:8080
-@adminId = 3
+@adminId = 4
 
 ### 1. 관리자 계정 생성 (필요할 때만 실행)
 POST {{host}}/api/admins/signup
 Content-Type: application/json
 
 {
-    "name": "test2",
-    "email": "test2@example.com",
+    "name": "test3",
+    "email": "test3@example.com",
     "password": "1q2w3e4r",
     "phone": "010-1234-3322",
     "role": 2
@@ -79,3 +79,56 @@ GET {{host}}/api/admins/{{adminId}}
 
 ### 11. 관리자 삭제
 DELETE {{host}}/api/admins/{{adminId}}
+
+### 12. 내 상세 정보 조회 (GET /me)
+GET {{host}}/api/admins/me
+
+### 13. 내 정보 수정 - 일부 필드만 전달 (이름만 수정)
+PATCH {{host}}/api/admins/me/info
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "test@example.com",
+  "phone": null
+}
+
+### 14. 내 정보 수정 - 전체 필드 수정
+PATCH {{host}}/api/admins/me/info
+Content-Type: application/json
+
+{
+  "name": "홍길동",
+  "email": "gildong@example.com",
+  "phone": "010-1234-5678"
+}
+
+### 15. 내 정보 수정 - 공백/미입력 검증 실패
+PATCH {{host}}/api/admins/me/info
+Content-Type: application/json
+
+{
+  "name": "test",
+  "email": "",
+  "phone": ""
+}
+
+### 16. 내 정보 수정 - 형식 검증 실패
+PATCH {{host}}/api/admins/me/info
+Content-Type: application/json
+
+{
+  "name": "테스터",
+  "email": "invalid-email",
+  "phone": "01012345678"
+}
+
+### 6. 특정 관리자 정보 수정
+PATCH {{host}}/api/admins/{{adminId}}/info
+Content-Type: application/json
+
+{
+  "name": "대상관리자수정",
+  "email": "target@example.com",
+  "phone": "010-1111-3333"
+}
