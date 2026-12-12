@@ -29,20 +29,10 @@ public class AdminService {
     private final AdminRepository adminRepository;
 
     @Transactional(readOnly = true)
-    public Page<AdminListResponseDto> getAdmins(AdminRole role, AdminStatus status, Pageable pageable) {
-        Page<Admin> admins;
-
-        if (role != null && status != null) {
-            admins = adminRepository.findAllByRoleAndStatusAndIsDeletedFalse(role, status, pageable);
-        } else if (role != null) {
-            admins = adminRepository.findAllByRoleAndIsDeletedFalse(role, pageable);
-        } else if (status != null) {
-            admins = adminRepository.findAllByStatusAndIsDeletedFalse(status, pageable);
-        } else {
-            admins = adminRepository.findAllByIsDeletedFalse(pageable);
-        }
-        
-        return admins.map(AdminListResponseDto::from);
+    public Page<AdminListResponseDto> getAdmins(String keyword, AdminRole role, AdminStatus status, Pageable pageable) {
+        String normalizedKeyword = (keyword != null) ? keyword.trim() : null;
+        return adminRepository.searchAdmins(normalizedKeyword, role, status, pageable)
+            .map(AdminListResponseDto::from);
     }
 
     @Transactional(readOnly = true)
@@ -55,7 +45,7 @@ public class AdminService {
     public AdminResponseDto updateRole(Long loginAdminId, Long targetAdminId, AdminRoleUpdateRequestDto requestDto) {
         validateNotSelf(loginAdminId, targetAdminId);
 
-        Admin admin = getAdminById(targetAdminId);
+        Admin admin = getValidAdminById(targetAdminId);
 
         admin.changeRole(requestDto.role());
         return AdminResponseDto.from(admin);
@@ -65,7 +55,7 @@ public class AdminService {
     public AdminResponseDto updateStatus(Long loginAdminId, Long targetAdminId, AdminStatusUpdateRequestDto requestDto) {
         validateNotSelf(loginAdminId, targetAdminId);
 
-        Admin admin = getAdminById(targetAdminId);
+        Admin admin = getValidAdminById(targetAdminId);
 
         admin.changeStatus(requestDto.status());
         return AdminResponseDto.from(admin);
@@ -73,7 +63,7 @@ public class AdminService {
 
     @Transactional
     public void updatePassword(Long adminId, AdminPasswordUpdateRequestDto requestDto) {
-        Admin admin = getAdminById(adminId);
+        Admin admin = getValidAdminById(adminId);
 
         if(!passwordEncoder.matches(requestDto.currentPassword(), admin.getPassword())) {
             throw new BusinessException(ErrorCode.INVALID_PASSWORD);
@@ -92,7 +82,7 @@ public class AdminService {
         String normalizedEmail = null;
         if (requestDto.email() != null) {
             normalizedEmail = requestDto.email().trim().toLowerCase();
-            if (normalizedEmail != null && !normalizedEmail.isBlank() && !admin.getEmail().equals(normalizedEmail) && adminRepository.existsByEmail(normalizedEmail)) {
+            if (!normalizedEmail.isBlank() && !admin.getEmail().equals(normalizedEmail) && adminRepository.existsByEmail(normalizedEmail)) {
                 throw new BusinessException(ErrorCode.DUPLICATE_ADMIN_EMAIL);
             }
         }

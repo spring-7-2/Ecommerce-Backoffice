@@ -41,12 +41,13 @@ public class AdminController {
     @GetMapping
     public ResponseEntity<ApiResponseDto<Page<AdminListResponseDto>>> getAdmins(
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            @RequestParam(required = false) String keyword,
             @RequestParam(required = false) AdminRole role,
             @RequestParam(required = false) AdminStatus status,
             HttpSession session
     ) {
         SessionUtil.getLoginAdmin(session);
-        Page<AdminListResponseDto> responseDto = adminService.getAdmins(role, status, pageable);
+        Page<AdminListResponseDto> responseDto = adminService.getAdmins(keyword, role, status, pageable);
         return ApiResponseDto.ok("관리자 목록을 조회했습니다.", responseDto);
     }
 

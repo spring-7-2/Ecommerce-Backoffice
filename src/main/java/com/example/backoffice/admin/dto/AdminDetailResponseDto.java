@@ -7,21 +7,23 @@ import com.example.backoffice.admin.entity.AdminRole;
 import com.example.backoffice.admin.entity.AdminStatus;
 
 public record AdminDetailResponseDto(
-    String email,
     String name,
+    String email,
+    String phone,
     AdminRole role,
     AdminStatus status,
     LocalDateTime createdAt,
-    LocalDateTime updatedAt
+    LocalDateTime approvedAt
 ) {
     public static AdminDetailResponseDto from(Admin admin) {
         return new AdminDetailResponseDto(
-                admin.getEmail(),
                 admin.getName(),
+                admin.getEmail(),
+                admin.getPhone(),
                 admin.getRole(),
                 admin.getStatus(),
                 admin.getCreatedAt(),
-                admin.getUpdatedAt()
+                admin.getApprovedAt()
         );
     }
 }
