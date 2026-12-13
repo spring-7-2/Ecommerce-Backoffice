@@ -1,8 +1,8 @@
 package com.example.backoffice.product.service;
 
 import com.example.backoffice.product.dto.*;
-import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
+import com.example.backoffice.product.entity.ProductCategory;
+import com.example.backoffice.product.entity.ProductStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -16,8 +16,6 @@ import com.example.backoffice.product.entity.Product;
 import com.example.backoffice.product.repository.ProductRepository;
 
 import lombok.RequiredArgsConstructor;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -118,20 +116,24 @@ public class ProductService {
         Product product = productRepository.findByIdAndIsDeletedFalse(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
         );
-        return new GetProductResponse(
-                product.getId(),
-                product.getName(),
-                product.getCategory(),
-                product.getPrice(),
-                product.getStock(),
-                product.getStatus(),
-                product.getCreatedAt()
-        );
+        return GetProductResponse.from(product);
     }
 
     @Transactional
-    public Page<GetProductResponse> getAll(String keyword, int page, int size, String sort, String order) {
+    public ProductPageResponse getAll(
+            String keyword,
+            int page,
+            int size,
+            String sort,
+            String order,
+            ProductCategory category,
+            ProductStatus status
+    ) {
         PageRequest request = PageRequest.of(page - 1, size);
-        return productRepository.searchProducts(keyword, sort, order, request).map(GetProductResponse::from);
+        Page<Product> productPage = productRepository.searchProducts(
+                keyword, sort, order, category, status, request
+        );
+
+        return ProductPageResponse.from(productPage);
     }
 }

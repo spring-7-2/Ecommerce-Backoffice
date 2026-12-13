@@ -1,7 +1,6 @@
 package com.example.backoffice.product.entity;
 
 import com.example.backoffice.admin.entity.Admin;
-import com.example.backoffice.common.entity.BaseEntity;
 import com.example.backoffice.common.entity.BaseWithDeleteEntity;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
@@ -57,13 +56,13 @@ public class Product extends BaseWithDeleteEntity {
             || (productStatus == ProductStatus.ON_SALE && this.stock <= 0)) {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
-        syncStatusWithStock();
+        this.status = productStatus;
     }
 
     public void changeStock(int stockDelta){
         long nextStock = (long) this.stock + stockDelta;
 
-        if (nextStock < Integer.MIN_VALUE || nextStock > Integer.MAX_VALUE) {
+        if (nextStock < 0 || nextStock > Integer.MAX_VALUE) {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
         this.stock = (int) nextStock;

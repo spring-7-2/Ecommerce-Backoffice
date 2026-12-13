@@ -32,7 +32,8 @@ public class ProductTest {
     @Test
     void 상품목록보기_테스트() {
         PageRequest firstPage = PageRequest.of(0, 10);
-        Page<Product> products = productRepository.searchProducts("키보드", "createdAt", "desc", firstPage);
+        Page<Product> products = productRepository.searchProducts(
+                "키보드", "createdAt", "desc", ProductCategory.ELECTRONIC, ProductStatus.ON_SALE, firstPage);
 
         products.getContent().forEach(product -> System.out.println(product.getName()));
 

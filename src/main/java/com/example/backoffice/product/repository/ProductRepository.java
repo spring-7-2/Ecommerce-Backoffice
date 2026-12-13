@@ -2,6 +2,8 @@ package com.example.backoffice.product.repository;
 
 import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.product.entity.Product;
+import com.example.backoffice.product.entity.ProductCategory;
+import com.example.backoffice.product.entity.ProductStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,6 +22,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                 where p.isDeleted = false
                   and (:keyword is null
                        or lower(p.name) like lower(concat('%', :keyword, '%')))
+                  and (:category is null or p.category = :category)
+                  and (:status is null or p.status = :status)
                 order by
                     case when :sort = 'price' and :order = 'asc' then p.price end asc,
                     case when :sort = 'price' and :order = 'desc' then p.price end desc,
@@ -35,12 +39,16 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                 where p.isDeleted = false
                   and (:keyword is null
                        or lower(p.name) like lower(concat('%', :keyword, '%')))
+                  and (:category is null or p.category = :category)
+                  and (:status is null or p.status = :status)
                 """
     )
     Page<Product> searchProducts(
             @Param("keyword") String keyword,
             @Param("sort") String sort,
             @Param("order") String order,
+            @Param("category") ProductCategory category,
+            @Param("status") ProductStatus status,
             Pageable pageable
     );
 

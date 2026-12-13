@@ -2,10 +2,7 @@ package com.example.backoffice.product.controller;
 
 import com.example.backoffice.admin.dto.AdminSessionUserDto;
 import com.example.backoffice.admin.entity.AdminRole;
-import com.example.backoffice.admin.entity.AdminStatus;
 import com.example.backoffice.common.dto.ApiResponseDto;
-import com.example.backoffice.common.exception.BusinessException;
-import com.example.backoffice.common.exception.ErrorCode;
 import com.example.backoffice.common.session.SessionUtil;
 import com.example.backoffice.product.dto.*;
 import com.example.backoffice.product.entity.ProductCategory;
@@ -14,13 +11,9 @@ import com.example.backoffice.product.service.ProductService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -97,17 +90,20 @@ public class ProductController {
     }
 
     @GetMapping("/api/products")
-    public ResponseEntity<ApiResponseDto<Page<GetProductResponse>>> getProducts(
+    public ResponseEntity<ApiResponseDto<ProductPageResponse>> getProducts(
             HttpSession session,
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "createdAt") String sort,
-            @RequestParam(defaultValue = "order") String order
+            @RequestParam(defaultValue = "created") String sort,
+            @RequestParam(defaultValue = "desc") String order,
+            @RequestParam(required = false) ProductCategory category,
+            @RequestParam(required = false) ProductStatus status
             ) {
         SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
 
-        Page<GetProductResponse> all = productService.getAll(keyword, page, size, sort, order);
+        ProductPageResponse all = productService.getAll(
+                keyword, page, size, sort, order, category, status);
         return ApiResponseDto.ok("리스트를 조회했습니다.", all);
     }
 }
