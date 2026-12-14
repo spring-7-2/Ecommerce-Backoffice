@@ -13,6 +13,8 @@ import com.example.backoffice.review.entity.Review;
 
 public interface ReviewRepository extends JpaRepository<Review, Long> {
   Optional<Review> findByIdAndIsDeletedFalse(Long id);
+  List<Review> findAllByProductIdAndIsDeletedFalseOrderByCreatedAtDescIdDesc(Long productId);
+  List<Review> findTop3ByProductIdAndIsDeletedFalseOrderByCreatedAtDescIdDesc(Long productId);
 
   @Query(value = """
       SELECT r
