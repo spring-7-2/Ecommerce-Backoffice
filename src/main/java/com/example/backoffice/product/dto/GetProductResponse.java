@@ -3,6 +3,8 @@ package com.example.backoffice.product.dto;
 import com.example.backoffice.product.entity.Product;
 import com.example.backoffice.product.entity.ProductCategory;
 import com.example.backoffice.product.entity.ProductStatus;
+import com.example.backoffice.review.dto.ProductReviewSummaryDto;
+
 import lombok.Getter;
 
 import java.time.LocalDateTime;
@@ -18,8 +20,9 @@ public class GetProductResponse {
     private final LocalDateTime createdAt;
     private final String adminName;
     private final String adminEmail;
+    private final ProductReviewSummaryDto reviewSummary;
 
-    public GetProductResponse(String name, ProductCategory category, Integer price, Integer stock, ProductStatus status, LocalDateTime createdAt, String adminName, String adminEmail) {
+    public GetProductResponse(String name, ProductCategory category, Integer price, Integer stock, ProductStatus status, LocalDateTime createdAt, String adminName, String adminEmail, ProductReviewSummaryDto reviewSummary) {
         this.name = name;
         this.category = category;
         this.price = price;
@@ -28,9 +31,10 @@ public class GetProductResponse {
         this.createdAt = createdAt;
         this.adminName = adminName;
         this.adminEmail = adminEmail;
+        this.reviewSummary = reviewSummary;
     }
 
-    public static GetProductResponse from(Product product) {
+    public static GetProductResponse from(Product product, ProductReviewSummaryDto reviewSummary) {
         return new GetProductResponse(
                 product.getName(),
                 product.getCategory(),
@@ -39,7 +43,8 @@ public class GetProductResponse {
                 product.getStatus(),
                 product.getCreatedAt(),
                 product.getAdmin().getName(),
-                product.getAdmin().getEmail()
+                product.getAdmin().getEmail(),
+                reviewSummary
         );
     }
 }

@@ -14,6 +14,8 @@ import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
 import com.example.backoffice.product.entity.Product;
 import com.example.backoffice.product.repository.ProductRepository;
+import com.example.backoffice.review.dto.ProductReviewSummaryDto;
+import com.example.backoffice.review.service.ReviewService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,6 +25,7 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final AdminRepository adminRepository;
+    private final ReviewService reviewService;
 
     @Transactional
     public CreateProductResponse save(Long adminId, CreateProductRequest request) {
@@ -116,7 +119,9 @@ public class ProductService {
         Product product = productRepository.findByIdAndIsDeletedFalse(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
         );
-        return GetProductResponse.from(product);
+
+        ProductReviewSummaryDto reviewSummary = reviewService.getProductReviewSummary(productId);
+        return GetProductResponse.from(product, reviewSummary);
     }
 
     @Transactional(readOnly = true)
