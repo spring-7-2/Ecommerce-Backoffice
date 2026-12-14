@@ -9,10 +9,6 @@ import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.admin.repository.AdminRepository;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
-import com.example.backoffice.product.dto.CreateProductRequest;
-import com.example.backoffice.product.dto.CreateProductResponse;
-import com.example.backoffice.product.dto.UpdateProductRequest;
-import com.example.backoffice.product.dto.UpdateProductResponse;
 import com.example.backoffice.product.entity.Product;
 import com.example.backoffice.product.repository.ProductRepository;
 
@@ -85,6 +81,20 @@ public class ProductService {
                 product.getId(),
                 product.getName(),
                 product.getCategory(),
+                product.getStock(),
+                product.getStatus()
+        );
+    }
+
+    @Transactional
+    public UpdateProductStockResponse updateStock(Long productId, UpdateProductStockRequest request) {
+        Product product = productRepository.findById(productId).orElseThrow(
+                () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
+        );
+        product.changeStock(request.getStockDelta());
+
+        return new UpdateProductStockResponse(
+                product.getId(),
                 product.getStock(),
                 product.getStatus()
         );

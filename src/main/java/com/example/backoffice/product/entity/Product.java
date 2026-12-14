@@ -2,6 +2,8 @@ package com.example.backoffice.product.entity;
 
 import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.common.entity.BaseEntity;
+import com.example.backoffice.common.exception.BusinessException;
+import com.example.backoffice.common.exception.ErrorCode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -21,6 +23,7 @@ public class Product extends BaseEntity {
     private ProductCategory category;
     private Integer price;
     private Integer stock;
+    @Enumerated(EnumType.STRING)
     private ProductStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -51,11 +54,21 @@ public class Product extends BaseEntity {
         syncStatusWithStock();
     }
 
+    public void changeStock(int stockDelta){
+        long nextStock = (long) this.stock + stockDelta;
+
+        if (nextStock < Integer.MIN_VALUE || nextStock > Integer.MAX_VALUE) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        this.stock = (int) nextStock;
+        syncStatusWithStock();
+    }
+
     private void syncStatusWithStock() {
         if (this.status.equals(ProductStatus.DISCONTINUED)) {
             return;
         }
-        this.status = this.stock == 0
+        this.status = this.stock <= 0
                 ? ProductStatus.SOLD_OUT
                 : ProductStatus.ON_SALE;
     }
