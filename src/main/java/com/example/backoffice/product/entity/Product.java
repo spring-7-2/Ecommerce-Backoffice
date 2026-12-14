@@ -17,16 +17,17 @@ public class Product extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private String category;
+    @Enumerated(EnumType.STRING)
+    private ProductCategory category;
     private Integer price;
     private Integer stock;
-    private String status;
+    private ProductStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "admin_id", nullable = false)
     private Admin admin;
 
-    public Product(String name, String category, Integer price, Integer stock, String status, Admin admin) {
+    public Product(String name, ProductCategory category, Integer price, Integer stock, ProductStatus status, Admin admin) {
         this.name = name;
         this.category = category;
         this.price = price;
@@ -38,7 +39,7 @@ public class Product extends BaseEntity {
     public void updateProductName(String name) {
         this.name = name;
     }
-    public void updateProductCategory(String category) {
+    public void updateProductCategory(ProductCategory category) {
         this.category = category;
     }
     public void updateProductPrice(Integer price) {
@@ -46,17 +47,17 @@ public class Product extends BaseEntity {
     }
 
     public void updateProductStatus(ProductStatus productStatus) {
-        this.status = productStatus.name();
+        this.status = productStatus;
         syncStatusWithStock();
     }
 
     private void syncStatusWithStock() {
-        if (this.status.equals(ProductStatus.DISCONTINUED.name())) {
+        if (this.status.equals(ProductStatus.DISCONTINUED)) {
             return;
         }
         this.status = this.stock == 0
-                ? ProductStatus.SOLD_OUT.name()
-                : ProductStatus.ON_SALE.name();
+                ? ProductStatus.SOLD_OUT
+                : ProductStatus.ON_SALE;
     }
 
 }
