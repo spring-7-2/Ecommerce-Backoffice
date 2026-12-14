@@ -3,8 +3,10 @@ package com.example.backoffice.dashboard.dto;
 import java.util.List;
 import java.util.Map;
 
+import com.example.backoffice.customer.entity.CustomerStatus;
 import com.example.backoffice.order.entity.Order;
 import com.example.backoffice.order.entity.OrderStatus;
+import com.example.backoffice.product.entity.ProductCategory;
 
 public record DashboardResponseDto(
     SummaryDto summary,
@@ -15,7 +17,7 @@ public record DashboardResponseDto(
     public record SummaryDto(        
         long totalAdmins,
         long activeAdmins,
-        long totalCustomer,
+        long totalCustomers,
         long activeCustomers,
         long totalProducts,
         long lowStockProducts,
@@ -39,8 +41,8 @@ public record DashboardResponseDto(
 
     public record ChartsDto(
         Map<Integer, Long> reviewRatingDistribution,
-        Map<String, Long> customerStatusDistribution,
-        Map<String, Long> productCategoryDistribution
+        Map<CustomerStatus, Long> customerStatusDistribution,
+        Map<ProductCategory, Long> productCategoryDistribution
     ) {
     }
 
