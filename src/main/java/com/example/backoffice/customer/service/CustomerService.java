@@ -37,12 +37,25 @@ public class CustomerService {
         Sort sort;
         if (direction.equalsIgnoreCase("asc")) {
             sort = Sort.by(sortBy).ascending();
-        } else {
+        } else if (direction.equalsIgnoreCase("desc")) {
             sort = Sort.by(sortBy).descending();
+        } else {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        // 페이징 입력값 검증
+        if (page < 1 || size < 1) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
 
         Pageable pageable = PageRequest.of(page - 1, size, sort);
 
+        // 정렬 기준 필드 검증
+        if (!sortBy.equals("name") &&
+                !sortBy.equals("email") &&
+                !sortBy.equals("createdAt")) {
+
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
         // 1. 고객 조회
         Page<Customer> customers;
         if (keyword == null || keyword.isBlank()) {
