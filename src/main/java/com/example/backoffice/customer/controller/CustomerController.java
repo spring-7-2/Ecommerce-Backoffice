@@ -48,7 +48,7 @@ public class CustomerController {
 
     // 고객 상태 변경
     @PatchMapping("/api/customers/{customerId}/status")
-    public ResponseEntity<ApiResponseDto<CustomerUpdateResponse>> updateStatus(@PathVariable Long customerId, @RequestBody CustomerUpdateStatusRequest request) {
+    public ResponseEntity<ApiResponseDto<CustomerUpdateResponse>> updateStatus(@PathVariable Long customerId, @Valid @RequestBody CustomerUpdateStatusRequest request) {
     CustomerUpdateResponse result = customerService.updateStatus(customerId, request);
     return ApiResponseDto.ok("상태 변경이 완료 되었습니다.",result);
     }

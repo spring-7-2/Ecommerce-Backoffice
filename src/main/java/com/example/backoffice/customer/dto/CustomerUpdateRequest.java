@@ -17,6 +17,7 @@ public class CustomerUpdateRequest {
 
     @Pattern(regexp = ".*\\S.*", message = "전화번호는 공백일 수 없습니다.")
     private String phoneNumber;
+
     public CustomerUpdateRequest(String name, String email, String phoneNumber) {
         this.name = name;
         this.email = email;
