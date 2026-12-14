@@ -140,7 +140,7 @@ public class ProductService {
             && !sort.equals("created")) {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
-        if (!order.equals("acs") && !order.equals("desc")) {
+        if (!order.equals("ass") && !order.equals("desc")) {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
 
