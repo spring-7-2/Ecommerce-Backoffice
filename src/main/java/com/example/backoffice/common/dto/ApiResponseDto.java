@@ -70,6 +70,15 @@ public record ApiResponseDto<T>(
                 null);
     }
 
+    public static <T> ResponseEntity<ApiResponseDto<T>> error(HttpStatus status, String message) {
+        return of(
+                status,
+                false,
+                String.valueOf(status.value()),
+                message,
+                null);
+    }
+
     private static <T> ResponseEntity<ApiResponseDto<T>> of(HttpStatus httpStatus, boolean success, String code, String message, T data) {
         ApiResponseDto<T> body = new ApiResponseDto<T>(success, httpStatus.value(), code, message, data);
         return ResponseEntity.status(httpStatus).body(body);
