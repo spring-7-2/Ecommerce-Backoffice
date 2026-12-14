@@ -16,6 +16,7 @@ public enum ErrorCode {
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "E001", "입력값이 올바르지 않습니다."),
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "E002", "대상을 찾을 수 없습니다."),
     CONFLICT(HttpStatus.CONFLICT, "E003", "요청이 현재 상태와 충돌합니다."),
+    CONSTRAINT_VIOLATION(HttpStatus.BAD_REQUEST, "E004", "입력값 검증 조건을 만족하지 않습니다."),
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "E999", "서버 내부 오류가 발생했습니다."),
     
     // 관리자 / 인증
