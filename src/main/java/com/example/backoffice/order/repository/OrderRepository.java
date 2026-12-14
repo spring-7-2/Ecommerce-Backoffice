@@ -2,6 +2,10 @@ package com.example.backoffice.order.repository;
 
 import com.example.backoffice.order.entity.Order;
 import com.example.backoffice.order.entity.OrderStatus;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -51,4 +55,38 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @Param("status") OrderStatus status,
             Pageable pageable
     );
+
+    long countByStatus(OrderStatus status);
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(LocalDateTime start, LocalDateTime end);
+    // 논리 삭제 반영 후 아래 코드로 수정
+    // long countByIsDeletedFalseAndStatus();
+    // long countByIsDeletedFalseAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(LocalDateTime start, LocalDateTime end);
+
+    @Query("""
+            SELECT COALESCE(SUM(o.totalPrice), 0)
+            FROM Order o
+            WHERE o.status <> :canceledStatus
+            """)
+    long sumTotalSales(@Param("canceledStatus") OrderStatus canceledStatus);
+
+    @Query("""
+            SELECT COALESCE(SUM(o.totalPrice), 0)
+            FROM Order o
+            WHERE o.createdAt >= :start
+            AND o.createdAt < :end
+            AND o.status <> :canceledStatus
+            """)
+    long sumTodaySales(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end,
+            @Param("canceledStatus") OrderStatus canceledStatus
+    );
+
+    @Query("""
+            SELECT o
+            FROM Order o
+            JOIN FETCH o.customer
+            ORDER BY o.createdAt DESC, o.id DESC
+            """)
+    List<Order> findRecentOrders(Pageable pageable);
 }

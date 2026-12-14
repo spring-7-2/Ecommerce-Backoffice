@@ -1,10 +1,14 @@
 package com.example.backoffice.customer.repository;
 
-import com.example.backoffice.customer.entity.Customer;
-import com.example.backoffice.customer.entity.CustomerStatus;
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import com.example.backoffice.customer.entity.Customer;
+import com.example.backoffice.customer.entity.CustomerStatus;
 
 import java.util.Optional;
 
@@ -41,4 +45,7 @@ public interface CustomerRepository
     );
     // 이메일 중복 검증
     boolean existsByEmailAndIdNot(String email, Long customerId);
+
+    long countByIsDeletedFalse();
+    long countByIsDeletedFalseAndStatus(CustomerStatus status);
 }
