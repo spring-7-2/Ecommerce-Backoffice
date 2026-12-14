@@ -56,7 +56,7 @@ public class ReviewController {
             @PathVariable Long reviewId,
             HttpSession session
     ) {
-        AdminSessionUserDto loginAdmin = SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
+        AdminSessionUserDto loginAdmin = SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
         reviewService.deleteReview(loginAdmin.adminId(), reviewId);
         return ApiResponseDto.ok("리뷰가 삭제되었습니다.", null);
     }

@@ -19,6 +19,7 @@ import com.example.backoffice.admin.repository.AdminRepository;
 import com.example.backoffice.common.config.PasswordEncoder;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
+import com.example.backoffice.common.session.ActiveSessionStore;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 public class AdminService {
     private final PasswordEncoder passwordEncoder;
     private final AdminRepository adminRepository;
+    private final ActiveSessionStore activeSessionStore;
 
     @Transactional(readOnly = true)
     public Page<AdminListResponseDto> getAdmins(String keyword, AdminRole role, AdminStatus status, Pageable pageable) {
@@ -48,6 +50,7 @@ public class AdminService {
         Admin admin = getValidAdminById(targetAdminId);
 
         admin.changeRole(requestDto.role());
+        activeSessionStore.updateAdmin(targetAdminId, admin);
         return AdminResponseDto.from(admin);
     }
 
@@ -58,6 +61,12 @@ public class AdminService {
         Admin admin = getValidAdminById(targetAdminId);
 
         admin.changeStatus(requestDto.status());
+        if (requestDto.status() == AdminStatus.ACTIVE) {
+            activeSessionStore.updateAdmin(targetAdminId, admin);
+        } else {
+            activeSessionStore.invalidateAdmin(targetAdminId);
+        }
+
         return AdminResponseDto.from(admin);
     }
 
@@ -96,6 +105,7 @@ public class AdminService {
         validateNotSelf(loginAdminId, targetAdminId);
         Admin admin = getValidAdminById(targetAdminId);
         admin.delete();
+        activeSessionStore.invalidateAdmin(targetAdminId);
     }
 
     private Admin getAdminById(Long adminId) {
