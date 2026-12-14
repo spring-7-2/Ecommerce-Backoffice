@@ -111,7 +111,7 @@ public class ProductService {
         product.delete();
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public GetProductResponse getProduct(Long productId) {
         Product product = productRepository.findByIdAndIsDeletedFalse(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
@@ -119,7 +119,7 @@ public class ProductService {
         return GetProductResponse.from(product);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public ProductPageResponse getAll(
             String keyword,
             int page,
@@ -129,6 +129,21 @@ public class ProductService {
             ProductCategory category,
             ProductStatus status
     ) {
+        if (page < 1) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        if (size < 1) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        if (!sort.equals("price")
+            && !sort.equals("stock")
+            && !sort.equals("created")) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        if (!order.equals("acs") && !order.equals("desc")) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+
         PageRequest request = PageRequest.of(page - 1, size);
         Page<Product> productPage = productRepository.searchProducts(
                 keyword, sort, order, category, status, request
