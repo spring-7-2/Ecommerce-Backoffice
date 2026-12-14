@@ -16,6 +16,7 @@ import com.example.backoffice.admin.dto.AdminSignupRequestDto;
 import com.example.backoffice.admin.entity.AdminRole;
 import com.example.backoffice.admin.service.AdminAuthService;
 import com.example.backoffice.common.dto.ApiResponseDto;
+import com.example.backoffice.common.session.ActiveSessionStore;
 import com.example.backoffice.common.session.SessionUtil;
 
 import jakarta.servlet.http.HttpSession;
@@ -27,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/admins")
 public class AdminAuthController {
     private final AdminAuthService adminAuthService;
+    private final ActiveSessionStore activeSessionStore;
 
     @PostMapping("/signup")
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> signup(
@@ -44,13 +46,28 @@ public class AdminAuthController {
         AdminSessionUserDto responseDto = adminAuthService.login(requestDto);
 
         SessionUtil.setLoginAdmin(session, responseDto);
+        activeSessionStore.register(responseDto.adminId(), session);
 
         return ApiResponseDto.ok("로그인되었습니다.", responseDto);
     }
 
     @PostMapping("/logout")
     public ResponseEntity<ApiResponseDto<Void>> logout(HttpSession session) {
+        Long adminId = null;
+        if (session != null) {
+            try {
+                Object attr = session.getAttribute(SessionUtil.LOGIN_ADMIN);
+                if (attr instanceof AdminSessionUserDto loginAdmin) {
+                    adminId = loginAdmin.adminId();
+                }
+            } catch (IllegalStateException ignored) {
+            }            
+        }
+
         SessionUtil.invalidate(session);
+        if (adminId != null) {
+            activeSessionStore.remove(adminId, session);
+        }
         return ApiResponseDto.ok("로그아웃되었습니다.");
     }
 

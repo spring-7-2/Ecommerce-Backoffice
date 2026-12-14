@@ -42,6 +42,12 @@ public final class SessionUtil {
     public static AdminSessionUserDto requireRoles(HttpSession session, AdminRole... allowedRoles) {
         AdminSessionUserDto loginAdmin = getLoginAdmin(session);
         boolean permission = false;
+
+        // SUPER_ADMIN 바이패스
+        if (loginAdmin.role() == AdminRole.SUPER_ADMIN) {
+            return loginAdmin;
+        }
+
         for (AdminRole role : allowedRoles) {
             if (role == loginAdmin.role()) {
                 permission = true;

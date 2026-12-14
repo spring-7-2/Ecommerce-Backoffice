@@ -1,5 +1,6 @@
 package com.example.backoffice.customer.controller;
 
+import com.example.backoffice.admin.entity.AdminRole;
 import com.example.backoffice.common.dto.ApiResponseDto;
 import com.example.backoffice.common.session.SessionUtil;
 import com.example.backoffice.customer.dto.*;
@@ -64,7 +65,7 @@ public class CustomerController {
     // 고객 삭제
     @DeleteMapping("/{customerId}")
     public ResponseEntity<ApiResponseDto<Void>> delete(@PathVariable Long customerId, HttpSession session) {
-        SessionUtil.getLoginAdmin(session);
+        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
         customerService.delete(customerId);
         return ApiResponseDto.ok("삭제 되었습니다");
     }

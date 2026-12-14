@@ -45,7 +45,7 @@ public class ProductController {
             HttpSession session,
             @Valid @RequestBody CreateProductRequest request) {
 
-        AdminSessionUserDto admin = SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+        AdminSessionUserDto admin = SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
 
         CreateProductResponse response = productService.save(admin.adminId(), request);
         return ApiResponseDto.created("상품을 등록했습니다.", response);
@@ -57,7 +57,7 @@ public class ProductController {
             @PathVariable Long productId,
             @Valid @RequestBody UpdateProductRequest request) {
 
-        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+        SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
 
         UpdateProductResponse response = productService.update(productId, request);
         return ApiResponseDto.ok("상품 정보를 변경했습니다.", response);
@@ -69,7 +69,7 @@ public class ProductController {
             @PathVariable Long productId,
             @Valid @RequestBody UpdateProductStatusRequest request) {
 
-        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+        SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
 
         UpdateProductStatusResponse response = productService.updateStatus(productId, request);
         return ApiResponseDto.ok("상품 상태를 변경했습니다.", response);
@@ -80,7 +80,7 @@ public class ProductController {
             HttpSession session,
             @PathVariable Long productId,
             @Valid @RequestBody UpdateProductStockRequest request) {
-        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+        SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
 
         UpdateProductStockResponse response = productService.updateStock(productId, request);
         return ApiResponseDto.ok("상품 재고를 변경했습니다.", response);
@@ -90,7 +90,7 @@ public class ProductController {
     public ResponseEntity<ApiResponseDto<Void>> delete(
             HttpSession session,
             @PathVariable Long productId) {
-        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+        SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
         productService.delete(productId);
         return ApiResponseDto.ok("상품을 삭제했습니다.");
     }
@@ -99,7 +99,7 @@ public class ProductController {
     public ResponseEntity<ApiResponseDto<GetProductResponse>> getProduct(
             HttpSession session,
             @PathVariable Long productId) {
-        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+        SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
 
         GetProductResponse response = productService.getProduct(productId);
         return ApiResponseDto.ok("상품을 조회했습니다.", response);
@@ -115,7 +115,7 @@ public class ProductController {
             @RequestParam(defaultValue = "desc") String order,
             @RequestParam(required = false) ProductCategory category,
             @RequestParam(required = false) ProductStatus status) {
-        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+        SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
 
         ProductPageResponse all = productService.getAll(
                 keyword, page, size, sort, order, category, status);
