@@ -66,7 +66,7 @@ public class AdminService {
         } else {
             activeSessionStore.invalidateAdmin(targetAdminId);
         }
-        
+
         return AdminResponseDto.from(admin);
     }
 
@@ -105,6 +105,7 @@ public class AdminService {
         validateNotSelf(loginAdminId, targetAdminId);
         Admin admin = getValidAdminById(targetAdminId);
         admin.delete();
+        activeSessionStore.invalidateAdmin(targetAdminId);
     }
 
     private Admin getAdminById(Long adminId) {
