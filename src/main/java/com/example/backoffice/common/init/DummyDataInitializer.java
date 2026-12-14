@@ -78,18 +78,40 @@ public class DummyDataInitializer {
 
             if (orderRepository.count() == 0) {
                 List<Customer> customers = customerRepository.findAll();
+                List<Product> products = productRepository.findAll();
                 Admin admin = adminRepository.findAll().stream().findFirst().orElseThrow();
 
                 Customer c1 = customers.get(0);
                 Customer c2 = customers.size() > 1 ? customers.get(1) : c1;
 
-                Order o1 = Order.create("ORD-20261214-001", c1, admin, 1, 120000L);
+                Product p1 = products.stream()
+                        .filter(p -> "기계식 키보드".equals(p.getName()))
+                        .findFirst().orElse(products.get(0));
+
+                Product p2 = products.stream()
+                        .filter(p -> "후드 집업".equals(p.getName()))
+                        .findFirst().orElse(products.size() > 1 ? products.get(1) : p1);
+
+                Product p3 = products.stream()
+                        .filter(p -> "유기농 그래놀라".equals(p.getName()))
+                        .findFirst().orElse(products.size() > 2 ? products.get(2) : p1);
+
+                Order o1 = Order.create(
+                        "ORD-20261214-001", c1, admin, p1, 1, (long) p1.getPrice()
+                );
                 o1.updateStatus(OrderStatus.SHIPPING);
-                Order o2 = Order.create("ORD-20261214-002", c1, null, 2, 59000L);
+
+                Order o2 = Order.create(
+                        "ORD-20261214-002", c1, null, p2, 2, (long) p2.getPrice()
+                );
                 o2.updateStatus(OrderStatus.SHIPPING);
                 o2.updateStatus(OrderStatus.DELIVERED);
-                Order o3 = Order.create("ORD-20261214-003", c2, null, 1, 14000L);
+
+                Order o3 = Order.create(
+                        "ORD-20261214-003", c2, null, p3, 1, (long) p3.getPrice()
+                );
                 o3.cancel("단순 변심");
+
                 orderRepository.saveAll(List.of(o1, o2, o3));
             }
 
@@ -102,9 +124,9 @@ public class DummyDataInitializer {
                     Order o2 = orders.size() > 1 ? orders.get(1) : o1;
                     Order o3 = orders.size() > 2 ? orders.get(2) : o1;
 
-                    Product p1 = products.get(0);
-                    Product p2 = products.size() > 1 ? products.get(1) : p1;
-                    Product p3 = products.size() > 2 ? products.get(2) : p1;
+                    Product p1 = o1.getProduct();
+                    Product p2 = o2.getProduct();
+                    Product p3 = o3.getProduct();
 
                     Review r1 = new Review(o1, p1, 5, "키감이 아주 좋고 마감도 깔끔합니다.");
                     Review r2 = new Review(o2, p2, 4, "핏이 마음에 들어요. 배송도 빨랐습니다.");
