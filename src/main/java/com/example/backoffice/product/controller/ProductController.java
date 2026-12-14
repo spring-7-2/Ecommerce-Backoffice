@@ -7,15 +7,13 @@ import com.example.backoffice.common.dto.ApiResponseDto;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
 import com.example.backoffice.common.session.SessionUtil;
-import com.example.backoffice.product.dto.CreateProductRequest;
-import com.example.backoffice.product.dto.CreateProductResponse;
-import com.example.backoffice.product.dto.UpdateProductRequest;
-import com.example.backoffice.product.dto.UpdateProductResponse;
+import com.example.backoffice.product.dto.*;
 import com.example.backoffice.product.service.ProductService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.coyote.Response;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,7 +28,7 @@ public class ProductController {
             HttpSession session,
             @Valid @RequestBody CreateProductRequest request) {
 
-        AdminSessionUserDto admin = SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
+        AdminSessionUserDto admin = SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
 
         CreateProductResponse response = productService.save(admin.adminId(), request);
         return ApiResponseDto.created("상품을 등록했습니다.", response);
@@ -45,6 +43,28 @@ public class ProductController {
         SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
 
         UpdateProductResponse response = productService.update(productId, request);
-        return ApiResponseDto.ok("상품 정보를 수정했습니다.", response);
+        return ApiResponseDto.ok("상품 정보를 변경했습니다.", response);
+    }
+
+    @PatchMapping("/api/products/{productId}")
+    public ResponseEntity<ApiResponseDto<UpdateProductStatusResponse>> updateProductStatus(
+            HttpSession session,
+            @PathVariable Long productId,
+            @Valid @RequestBody UpdateProductStatusRequest request) {
+
+        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+
+        UpdateProductStatusResponse response = productService.updateStatus(productId, request);
+        return ApiResponseDto.ok("상품 상태를 변경했습니다.", response);
+    }
+
+    @DeleteMapping("/api/products/{productId}")
+    public ResponseEntity<ApiResponseDto<Void>> delete(
+            HttpSession session,
+            @PathVariable Long productId
+    ) {
+        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+        productService.delete(productId);
+        return ApiResponseDto.ok("상품을 삭제했습니다.");
     }
 }

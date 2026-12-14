@@ -1,5 +1,7 @@
 package com.example.backoffice.product.service;
 
+import com.example.backoffice.product.dto.*;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -68,5 +70,31 @@ public class ProductService {
                 product.getCategory(),
                 product.getPrice()
         );
+    }
+
+    @Transactional
+    public UpdateProductStatusResponse updateStatus(Long productId, UpdateProductStatusRequest request) {
+        Product product = productRepository.findById(productId).orElseThrow(
+                () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
+        );
+        if (request == null || request.getStatus() == null) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        product.updateProductStatus(request.getStatus());
+        return new UpdateProductStatusResponse(
+                product.getId(),
+                product.getName(),
+                product.getCategory(),
+                product.getStock(),
+                product.getStatus()
+        );
+    }
+
+    @Transactional
+    public void delete(Long productId) {
+        Product product = productRepository.findById(productId).orElseThrow(
+                () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
+        );
+        productRepository.delete(product);
     }
 }
