@@ -2,7 +2,9 @@ package com.example.backoffice.admin.entity;
 
 import java.time.LocalDateTime;
 
-import com.example.backoffice.common.entity.BaseEntity;
+import com.example.backoffice.common.entity.BaseWithDeleteEntity;
+import com.example.backoffice.common.exception.BusinessException;
+import com.example.backoffice.common.exception.ErrorCode;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,7 +23,7 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "admins")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Admin extends BaseEntity {
+public class Admin extends BaseWithDeleteEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -52,5 +54,53 @@ public class Admin extends BaseEntity {
         this.phone = phone;
         this.role = role;
         this.status = AdminStatus.PENDING;
+    }
+
+    public void approve() {
+        validatePending();
+        this.status = AdminStatus.ACTIVE;
+        this.approvedAt = LocalDateTime.now();
+    }
+
+    public void reject(String rejectReason) {
+        validatePending();
+        this.status = AdminStatus.REJECTED;
+        this.rejectedAt = LocalDateTime.now();
+        this.rejectReason = rejectReason.trim();
+    }
+
+    public void changeRole(AdminRole newRole) {
+        validateApprovedAdmin();
+        if(this.role == newRole) {
+            throw new BusinessException(ErrorCode.INVALID_ADMIN_ROLE_CHANGE);
+        }
+        this.role = newRole;
+    }
+
+    public void changeStatus(AdminStatus newStatus) {        
+        validateApprovedAdmin();
+        if (newStatus == AdminStatus.PENDING || newStatus == AdminStatus.REJECTED) {
+            throw new BusinessException(ErrorCode.INVALID_ADMIN_STATUS_TRANSITION);
+        }
+        if (this.status == newStatus) {
+            throw new BusinessException(ErrorCode.INVALID_ADMIN_STATUS_TRANSITION);
+        }
+        this.status = newStatus;
+    }
+
+    public void changePassword(String newPassword) {
+        this.password = newPassword;
+    }
+
+    private void validatePending() {
+        if (this.status != AdminStatus.PENDING) {
+            throw new BusinessException(ErrorCode.INVALID_ADMIN_STATUS_TRANSITION);
+        }
+    }
+
+    private void validateApprovedAdmin() {
+        if (this.status == AdminStatus.PENDING || this.status == AdminStatus.REJECTED) {
+            throw new BusinessException(ErrorCode.INVALID_ADMIN_STATUS_TRANSITION);
+        }
     }
 }
