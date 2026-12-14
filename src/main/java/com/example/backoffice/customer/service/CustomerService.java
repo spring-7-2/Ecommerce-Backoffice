@@ -1,6 +1,5 @@
 package com.example.backoffice.customer.service;
 
-
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
 import com.example.backoffice.customer.dto.*;
@@ -31,8 +30,7 @@ public class CustomerService {
             int size,
             String sortBy,
             String direction,
-            CustomerStatus status
-    ) {
+            CustomerStatus status) {
         // 정렬 기준 설정
         Sort sort;
         if (direction.equalsIgnoreCase("asc")) {
@@ -89,17 +87,14 @@ public class CustomerService {
                         customer.getEmail(),
                         customer.getPhoneNumber(),
                         customer.getStatus(),
-                        customer.getCreatedAt()
-                ))
+                        customer.getCreatedAt()))
                 .toList();
         // 3. 페이징 정보 생성
-        CustomerGetListResponseDto.Pagination pagination =
-                new CustomerGetListResponseDto.Pagination(
-                        customers.getNumber() + 1,
-                        customers.getSize(),
-                        customers.getTotalElements(),
-                        customers.getTotalPages()
-                );
+        CustomerGetListResponseDto.Pagination pagination = new CustomerGetListResponseDto.Pagination(
+                customers.getNumber() + 1,
+                customers.getSize(),
+                customers.getTotalElements(),
+                customers.getTotalPages());
 
         return new CustomerGetListResponseDto(result, pagination);
     }
@@ -123,28 +118,36 @@ public class CustomerService {
     public CustomerUpdateResponse updateCustomer(Long customerId, CustomerUpdateRequest request) {
         Customer customer = customerRepository.findByIdAndIsDeletedFalse(customerId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.CUSTOMER_NOT_FOUND));
+
         // 이메일 중복 검증
-        if (request.getEmail() != null &&
-                customerRepository.existsByEmailAndIdNot(request.getEmail(), customerId)) {
-            throw new BusinessException(ErrorCode.DUPLICATE_CUSTOMER_EMAIL);
+        String normalizedEmail = null;
+        if (request.getEmail() != null) {
+            normalizedEmail = request.getEmail().trim().toLowerCase();
+            if (!normalizedEmail.isBlank()
+                    && customerRepository.existsByEmailAndIdNot(request.getEmail(), customerId)) {
+                throw new BusinessException(ErrorCode.DUPLICATE_ADMIN_EMAIL);
+            }
         }
         customer.update(request.getName(), request.getEmail(), request.getPhoneNumber());
-        return new CustomerUpdateResponse(customer.getId(), customer.getName(), customer.getEmail(), customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt(), customer.getUpdatedAt());
+        return new CustomerUpdateResponse(customer.getId(), customer.getName(), customer.getEmail(),
+                customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt(), customer.getUpdatedAt());
     }
 
-    //고객 상태 변경
+    // 고객 상태 변경
     @Transactional
     public CustomerUpdateResponse updateStatus(Long customerId, CustomerUpdateStatusRequest request) {
         Customer customer = customerRepository.findByIdAndIsDeletedFalse(customerId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.CUSTOMER_NOT_FOUND));
         customer.updateStatus(request.getStatus());
-        return new CustomerUpdateResponse(customer.getId(), customer.getName(), customer.getEmail(), customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt(), customer.getUpdatedAt());
+        return new CustomerUpdateResponse(customer.getId(), customer.getName(), customer.getEmail(),
+                customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt(), customer.getUpdatedAt());
     }
 
-    //고객 삭제
+    // 고객 삭제
     @Transactional
     public void delete(Long customerId) {
-        Customer customer = customerRepository.findByIdAndIsDeletedFalse(customerId).orElseThrow(() -> new BusinessException(
+        Customer customer = customerRepository.findByIdAndIsDeletedFalse(customerId)
+                .orElseThrow(() -> new BusinessException(
                         ErrorCode.CUSTOMER_NOT_FOUND));
         customer.delete();
     }

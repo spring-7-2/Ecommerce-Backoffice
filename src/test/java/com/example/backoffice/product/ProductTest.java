@@ -1,13 +1,5 @@
 package com.example.backoffice.product;
 
-import com.example.backoffice.admin.entity.Admin;
-import com.example.backoffice.admin.entity.AdminRole;
-import com.example.backoffice.admin.repository.AdminRepository;
-import com.example.backoffice.product.entity.Product;
-import com.example.backoffice.product.entity.ProductCategory;
-import com.example.backoffice.product.entity.ProductStatus;
-import com.example.backoffice.product.repository.ProductRepository;
-import com.example.backoffice.product.service.ProductService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +7,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.example.backoffice.admin.entity.Admin;
+import com.example.backoffice.admin.entity.AdminRole;
+import com.example.backoffice.admin.repository.AdminRepository;
+import com.example.backoffice.product.entity.Product;
+import com.example.backoffice.product.entity.ProductCategory;
+import com.example.backoffice.product.entity.ProductStatus;
+import com.example.backoffice.product.repository.ProductRepository;
 
 @SpringBootTest
 @Transactional
@@ -25,9 +25,6 @@ public class ProductTest {
 
     @Autowired
     private ProductRepository productRepository;
-
-    @Autowired
-    private ProductService productService;
 
     @Test
     void 상품목록보기_테스트() {
