@@ -11,7 +11,6 @@ import com.example.backoffice.product.dto.UpdateProductResponse;
 import com.example.backoffice.product.entity.Product;
 import com.example.backoffice.product.entity.ProductCategory;
 import com.example.backoffice.product.repository.ProductRepository;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +29,7 @@ public class ProductService {
         );
         Product product = new Product(
                 request.getName(),
-                request.getCategory().name(),
+                request.getCategory(),
                 request.getPrice(),
                 request.getStock(),
                 request.getStatus(),
@@ -57,7 +56,7 @@ public class ProductService {
             product.updateProductName(request.getName());
         }
         if (request.getCategory() != null) {
-            product.updateProductCategory(request.getCategory().name());
+            product.updateProductCategory(request.getCategory());
         }
         if (request.getPrice() != null) {
             product.updateProductPrice(request.getPrice());
