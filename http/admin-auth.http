@@ -1,4 +1,6 @@
 @host = http://localhost:8080
+@email = super@test.com
+@password = 1q2w3e4r
 @adminId = 2
 
 ### 1. 관리자 계정 생성 (필요할 때만 실행)
@@ -6,11 +8,11 @@ POST {{host}}/api/admins/signup
 Content-Type: application/json
 
 {
-    "name": "test1",
-    "email": "test1@example.com",
+    "name": "test",
+    "email": "test@example.com",
     "password": "1q2w3e4r",
     "phone": "010-1234-3322",
-    "role": SUPER_ADMIN
+    "role": "SUPER_ADMIN"
 }
 
 ### 2. 관리자 로그인
@@ -18,8 +20,8 @@ POST {{host}}/api/admins/login
 Content-Type: application/json
 
 {
-    "email": "test@example.com",
-    "password": "1q2w3e4r"
+    "email": "{{email}}",
+    "password": "{{password}}"
 }
 
 ### 3. 로그아웃
