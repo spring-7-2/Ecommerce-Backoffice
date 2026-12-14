@@ -30,4 +30,11 @@ public interface AdminRepository extends JpaRepository<Admin, Long> {
             @Param("status") AdminStatus status,
             Pageable pageable
     );
+    Optional<Admin> findByEmail(String email);
+    long countByIsDeletedFalse();
+    long countByIsDeletedFalseAndStatus(AdminStatus status);
+    Page<Admin> findAllByIsDeletedFalse(Pageable pageable);
+    Page<Admin> findAllByRoleAndIsDeletedFalse(AdminRole role, Pageable pageable);
+    Page<Admin> findAllByStatusAndIsDeletedFalse(AdminStatus status, Pageable pageable);
+    Page<Admin> findAllByRoleAndStatusAndIsDeletedFalse(AdminRole role, AdminStatus status, Pageable pageable);
 }

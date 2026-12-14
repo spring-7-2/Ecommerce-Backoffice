@@ -1,6 +1,6 @@
 package com.example.backoffice.customer.entity;
 
-import com.example.backoffice.common.entity.BaseEntity;
+import com.example.backoffice.common.entity.BaseWithDeleteEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "customers")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Customer extends BaseEntity {
+public class Customer extends BaseWithDeleteEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
