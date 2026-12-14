@@ -45,7 +45,7 @@ public class AdminAuthService {
     public AdminSessionUserDto login(AdminLoginRequestDto requestDto) {
         String normalizedEmail = requestDto.email().trim().toLowerCase();
 
-        Admin admin = adminRepository.findByEmail(normalizedEmail)
+        Admin admin = adminRepository.findByEmailAndIsDeletedFalse(normalizedEmail)
             .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_LOGIN_INFO));
 
         if (!passwordEncoder.matches(requestDto.password(), admin.getPassword())) {
@@ -59,14 +59,14 @@ public class AdminAuthService {
 
     @Transactional
     public AdminResponseDto approveAdmin(Long adminId) {
-        Admin admin = getAdminById(adminId);
+        Admin admin = getValidAdminById(adminId);
         admin.approve();
         return AdminResponseDto.from(admin);
     }
 
     @Transactional
     public AdminResponseDto rejectAdmin(Long adminId, AdminRejectRequestDto requestDto) {
-        Admin admin = getAdminById(adminId);
+        Admin admin = getValidAdminById(adminId);
         admin.reject(requestDto.rejectReason());
         return AdminResponseDto.from(admin);
     }
@@ -74,6 +74,14 @@ public class AdminAuthService {
     private Admin getAdminById(Long adminId) {
         Admin admin = adminRepository.findById(adminId)
             .orElseThrow(() -> new BusinessException(ErrorCode.ADMIN_NOT_FOUND));
+        return admin;
+    }
+    
+    private Admin getValidAdminById(Long adminId) {
+        Admin admin = getAdminById(adminId);
+        if (admin.isDeleted()) {
+            throw new BusinessException(ErrorCode.ADMIN_NOT_FOUND);
+        }
         return admin;
     }
 

@@ -8,20 +8,24 @@ import com.example.backoffice.admin.entity.AdminStatus;
 
 public record AdminListResponseDto(
     Long id,
-    String email,
     String name,
+    String email,
+    String phone,
     AdminRole role,
     AdminStatus status,
-    LocalDateTime createdAt
+    LocalDateTime createdAt,
+    LocalDateTime approvedAt
 ) {
     public static AdminListResponseDto from(Admin admin) {
         return new AdminListResponseDto(
                 admin.getId(),
-                admin.getEmail(),
                 admin.getName(),
+                admin.getEmail(),
+                admin.getPhone(),
                 admin.getRole(),
                 admin.getStatus(),
-                admin.getCreatedAt()
+                admin.getCreatedAt(),
+                admin.getApprovedAt()
         );
     }    
 }
