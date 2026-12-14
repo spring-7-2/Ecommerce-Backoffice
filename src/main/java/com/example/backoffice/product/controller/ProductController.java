@@ -40,7 +40,7 @@ public class ProductController {
             @PathVariable Long productId,
             @Valid @RequestBody UpdateProductRequest request) {
 
-        AdminSessionUserDto admin = SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+        SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
 
         UpdateProductResponse response = productService.update(productId, request);
         return ApiResponseDto.ok("상품 정보를 변경했습니다.", response);

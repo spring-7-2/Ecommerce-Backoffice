@@ -9,6 +9,10 @@ import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.admin.repository.AdminRepository;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
+import com.example.backoffice.product.dto.CreateProductRequest;
+import com.example.backoffice.product.dto.CreateProductResponse;
+import com.example.backoffice.product.dto.UpdateProductRequest;
+import com.example.backoffice.product.dto.UpdateProductResponse;
 import com.example.backoffice.product.entity.Product;
 import com.example.backoffice.product.repository.ProductRepository;
 
