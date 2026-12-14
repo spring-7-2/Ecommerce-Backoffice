@@ -1,7 +1,7 @@
 package com.example.backoffice.product.entity;
 
 import com.example.backoffice.admin.entity.Admin;
-import com.example.backoffice.common.entity.BaseEntity;
+import com.example.backoffice.common.entity.BaseWithDeleteEntity;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
 import jakarta.persistence.*;
@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @Table(name = "products")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Product extends BaseEntity {
+public class Product extends BaseWithDeleteEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,15 +49,20 @@ public class Product extends BaseEntity {
         this.price = price;
     }
 
+
     public void updateProductStatus(ProductStatus productStatus) {
+        if (productStatus == null
+            || (productStatus == ProductStatus.SOLD_OUT && this.stock > 0)
+            || (productStatus == ProductStatus.ON_SALE && this.stock <= 0)) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
         this.status = productStatus;
-        syncStatusWithStock();
     }
 
     public void changeStock(int stockDelta){
         long nextStock = (long) this.stock + stockDelta;
 
-        if (nextStock < Integer.MIN_VALUE || nextStock > Integer.MAX_VALUE) {
+        if (nextStock < 0 || nextStock > Integer.MAX_VALUE) {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
         this.stock = (int) nextStock;

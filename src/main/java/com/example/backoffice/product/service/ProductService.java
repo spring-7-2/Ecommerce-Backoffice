@@ -1,5 +1,10 @@
 package com.example.backoffice.product.service;
 
+import com.example.backoffice.product.dto.*;
+import com.example.backoffice.product.entity.ProductCategory;
+import com.example.backoffice.product.entity.ProductStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -7,14 +12,6 @@ import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.admin.repository.AdminRepository;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
-import com.example.backoffice.product.dto.CreateProductRequest;
-import com.example.backoffice.product.dto.CreateProductResponse;
-import com.example.backoffice.product.dto.UpdateProductRequest;
-import com.example.backoffice.product.dto.UpdateProductResponse;
-import com.example.backoffice.product.dto.UpdateProductStatusRequest;
-import com.example.backoffice.product.dto.UpdateProductStatusResponse;
-import com.example.backoffice.product.dto.UpdateProductStockRequest;
-import com.example.backoffice.product.dto.UpdateProductStockResponse;
 import com.example.backoffice.product.entity.Product;
 import com.example.backoffice.product.repository.ProductRepository;
 
@@ -54,7 +51,7 @@ public class ProductService {
 
     @Transactional
     public UpdateProductResponse update(Long productId, UpdateProductRequest request) {
-        Product product = productRepository.findById(productId).orElseThrow(
+        Product product = productRepository.findByIdAndIsDeletedFalse(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
         );
         if (request.getName() != null) {
@@ -76,7 +73,7 @@ public class ProductService {
 
     @Transactional
     public UpdateProductStatusResponse updateStatus(Long productId, UpdateProductStatusRequest request) {
-        Product product = productRepository.findById(productId).orElseThrow(
+        Product product = productRepository.findByIdAndIsDeletedFalse(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
         );
         if (request == null || request.getStatus() == null) {
@@ -94,7 +91,7 @@ public class ProductService {
 
     @Transactional
     public UpdateProductStockResponse updateStock(Long productId, UpdateProductStockRequest request) {
-        Product product = productRepository.findById(productId).orElseThrow(
+        Product product = productRepository.findByIdAndIsDeletedFalse(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
         );
         product.changeStock(request.getStockDelta());
@@ -111,6 +108,47 @@ public class ProductService {
         Product product = productRepository.findById(productId).orElseThrow(
                 () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
         );
-        productRepository.delete(product);
+        product.delete();
+    }
+
+    @Transactional(readOnly = true)
+    public GetProductResponse getProduct(Long productId) {
+        Product product = productRepository.findByIdAndIsDeletedFalse(productId).orElseThrow(
+                () -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND)
+        );
+        return GetProductResponse.from(product);
+    }
+
+    @Transactional(readOnly = true)
+    public ProductPageResponse getAll(
+            String keyword,
+            int page,
+            int size,
+            String sort,
+            String order,
+            ProductCategory category,
+            ProductStatus status
+    ) {
+        if (page < 1) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        if (size < 1) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        if (!sort.equals("price")
+            && !sort.equals("stock")
+            && !sort.equals("created")) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        if (!order.equals("ass") && !order.equals("desc")) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+
+        PageRequest request = PageRequest.of(page - 1, size);
+        Page<Product> productPage = productRepository.searchProducts(
+                keyword, sort, order, category, status, request
+        );
+
+        return ProductPageResponse.from(productPage);
     }
 }

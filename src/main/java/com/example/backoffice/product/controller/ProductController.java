@@ -12,19 +12,16 @@ import com.example.backoffice.admin.dto.AdminSessionUserDto;
 import com.example.backoffice.admin.entity.AdminRole;
 import com.example.backoffice.common.dto.ApiResponseDto;
 import com.example.backoffice.common.session.SessionUtil;
-import com.example.backoffice.product.dto.CreateProductRequest;
-import com.example.backoffice.product.dto.CreateProductResponse;
-import com.example.backoffice.product.dto.UpdateProductRequest;
-import com.example.backoffice.product.dto.UpdateProductResponse;
-import com.example.backoffice.product.dto.UpdateProductStatusRequest;
-import com.example.backoffice.product.dto.UpdateProductStatusResponse;
-import com.example.backoffice.product.dto.UpdateProductStockRequest;
-import com.example.backoffice.product.dto.UpdateProductStockResponse;
+import com.example.backoffice.product.dto.*;
+import com.example.backoffice.product.entity.ProductCategory;
+import com.example.backoffice.product.entity.ProductStatus;
 import com.example.backoffice.product.service.ProductService;
-
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -87,5 +84,34 @@ public class ProductController {
         SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
         productService.delete(productId);
         return ApiResponseDto.ok("상품을 삭제했습니다.");
+    }
+
+    @GetMapping("/api/products/{productId}")
+    public ResponseEntity<ApiResponseDto<GetProductResponse>> getProduct(
+            HttpSession session,
+            @PathVariable Long productId
+    ) {
+        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+
+        GetProductResponse response = productService.getProduct(productId);
+        return ApiResponseDto.ok("상품을 조회했습니다.", response);
+    }
+
+    @GetMapping("/api/products")
+    public ResponseEntity<ApiResponseDto<ProductPageResponse>> getProducts(
+            HttpSession session,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "created") String sort,
+            @RequestParam(defaultValue = "desc") String order,
+            @RequestParam(required = false) ProductCategory category,
+            @RequestParam(required = false) ProductStatus status
+            ) {
+        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN, AdminRole.OPERATION_ADMIN);
+
+        ProductPageResponse all = productService.getAll(
+                keyword, page, size, sort, order, category, status);
+        return ApiResponseDto.ok("리스트를 조회했습니다.", all);
     }
 }
