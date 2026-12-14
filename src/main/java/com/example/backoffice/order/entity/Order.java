@@ -9,6 +9,7 @@ import com.example.backoffice.customer.entity.Customer;
 import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
+import com.example.backoffice.product.entity.Product;
 /**
  * 주문 정보를 관리하는 Entity
  *
@@ -42,6 +43,11 @@ public class Order extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "admin_id", nullable = true)
     private Admin admin;
+
+    // 주문 상품 정보 (상품 1 : 주문 N)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "product_id", nullable = false)
+    private Product product;
 
     // 주문 수량
     @Column(nullable = false)
@@ -78,6 +84,7 @@ public class Order extends BaseEntity {
             String orderNumber,
             Customer customer,
             Admin admin,
+            Product product,
             Integer quantity,
             Long unitPrice
     ) {
@@ -86,6 +93,7 @@ public class Order extends BaseEntity {
         order.orderNumber = orderNumber;
         order.customer = customer;
         order.admin = admin;
+        order.product = product;
         order.quantity = quantity;
         order.unitPrice = unitPrice;
         order.totalPrice = unitPrice * quantity;

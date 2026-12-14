@@ -6,6 +6,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
 import org.springframework.data.repository.query.Param;
 
 /**
@@ -18,7 +21,12 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     // 주문번호 중복 여부 확인
     boolean existsByOrderNumber(String orderNumber);
-
+    // 주문 상태 변경 및 취소 시 비관적 쓰기 잠금 적용
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM Order o WHERE o.id = :orderId")
+    Optional<Order> findByIdForUpdate(
+            @Param("orderId") Long orderId
+    );
     /**
      * 주문 목록 검색 및 필터링
      *

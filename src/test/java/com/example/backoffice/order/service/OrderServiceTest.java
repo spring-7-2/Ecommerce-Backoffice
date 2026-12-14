@@ -1,11 +1,15 @@
 package com.example.backoffice.order.service;
-
+import com.example.backoffice.product.entity.Product;
+import com.example.backoffice.admin.repository.AdminRepository;
+import com.example.backoffice.customer.repository.CustomerRepository;
+import com.example.backoffice.product.repository.ProductRepository;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.order.dto.OrderStatusUpdateRequest;
 import com.example.backoffice.order.dto.OrderStatusUpdateResponse;
 import com.example.backoffice.order.entity.Order;
 import com.example.backoffice.order.entity.OrderStatus;
 import com.example.backoffice.order.repository.OrderRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +33,13 @@ class OrderServiceTest {
     @BeforeEach
     void setUp() {
         orderRepository = mock(OrderRepository.class);
-        orderService = new OrderService(orderRepository);
+
+        orderService = new OrderService(
+                orderRepository,
+                mock(CustomerRepository.class),
+                mock(ProductRepository.class),
+                mock(AdminRepository.class)
+        );
     }
 
     // 테스트용 주문 객체 생성
@@ -38,6 +48,7 @@ class OrderServiceTest {
                 "TEST-ORDER-001",
                 null,
                 null,
+                mock(Product.class),
                 2,
                 10000L
         );
@@ -60,7 +71,7 @@ class OrderServiceTest {
     void updateOrderStatusToShipping() {
         Order order = createOrder();
 
-        when(orderRepository.findById(1L))
+        when(orderRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(order));
 
         OrderStatusUpdateResponse response =
@@ -73,7 +84,7 @@ class OrderServiceTest {
         assertEquals(OrderStatus.SHIPPING, order.getStatus());
         assertEquals("TEST-ORDER-001", response.getOrderNumber());
 
-        verify(orderRepository).findById(1L);
+        verify(orderRepository).findByIdForUpdate(1L);
         verify(orderRepository).flush();
     }
 
@@ -83,7 +94,7 @@ class OrderServiceTest {
         Order order = createOrder();
         order.updateStatus(OrderStatus.SHIPPING);
 
-        when(orderRepository.findById(1L))
+        when(orderRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(order));
 
         OrderStatusUpdateResponse response =
@@ -101,7 +112,7 @@ class OrderServiceTest {
     // 존재하지 않는 주문의 상태 변경 요청
     @Test
     void cannotUpdateOrderNotFound() {
-        when(orderRepository.findById(999L))
+        when(orderRepository.findByIdForUpdate(999L))
                 .thenReturn(Optional.empty());
 
         OrderStatusUpdateRequest request =
@@ -112,7 +123,7 @@ class OrderServiceTest {
                 () -> orderService.updateOrderStatus(999L, request)
         );
 
-        verify(orderRepository).findById(999L);
+        verify(orderRepository).findByIdForUpdate(999L);
         verify(orderRepository, never()).flush();
     }
 
@@ -121,7 +132,7 @@ class OrderServiceTest {
     void cannotSkipOrderStatus() {
         Order order = createOrder();
 
-        when(orderRepository.findById(1L))
+        when(orderRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(order));
 
         OrderStatusUpdateRequest request =
@@ -143,7 +154,7 @@ class OrderServiceTest {
         Order order = createOrder();
         order.cancel("고객 요청");
 
-        when(orderRepository.findById(1L))
+        when(orderRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(order));
 
         OrderStatusUpdateRequest request =
