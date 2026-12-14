@@ -13,6 +13,8 @@ import com.example.backoffice.admin.entity.AdminStatus;
 public interface AdminRepository extends JpaRepository<Admin, Long> {
     boolean existsByEmail(String email);
     Optional<Admin> findByEmail(String email);
+    long countByIsDeletedFalse();
+    long countByIsDeletedFalseAndStatus(AdminStatus status);
     Page<Admin> findAllByIsDeletedFalse(Pageable pageable);
     Page<Admin> findAllByRoleAndIsDeletedFalse(AdminRole role, Pageable pageable);
     Page<Admin> findAllByStatusAndIsDeletedFalse(AdminStatus status, Pageable pageable);
