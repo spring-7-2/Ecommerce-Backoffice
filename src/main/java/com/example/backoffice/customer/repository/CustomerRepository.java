@@ -6,23 +6,33 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Optional;
+
 public interface CustomerRepository
         extends JpaRepository<Customer, Long> {
 
-    // 이름 또는 이메일 검색
-    Page<Customer> findByNameContainingOrEmailContaining(
-            String name,
-            String email,
-            Pageable pageable
-    );
-    // 상태만 검색
-    Page<Customer> findByStatus(
+
+    Optional<Customer> findByIdAndIsDeletedFalse(Long customerId);
+
+
+    // 이름,이메일 검색 x + 상태 필터 x
+    Page<Customer> findByIsDeletedFalse(Pageable pageable);
+
+    // 이름,이메일 검색 x + 상태 필터 o
+    Page<Customer> findByStatusAndIsDeletedFalse(
             CustomerStatus status,
             Pageable pageable
     );
 
-    // 이름 또는 이메일 검색 + 상태 필터
-    Page<Customer> findByNameContainingAndStatusOrEmailContainingAndStatus(
+    // 이름 또는 이메일 검색 o + 상태 필터 x
+    Page<Customer> findByNameContainingAndIsDeletedFalseOrEmailContainingAndIsDeletedFalse(
+            String name,
+            String email,
+            Pageable pageable
+    );
+
+    // 이름 또는 이메일 검색 o + 상태 필터 o
+    Page<Customer> findByNameContainingAndStatusAndIsDeletedFalseOrEmailContainingAndStatusAndIsDeletedFalse(
             String name,
             CustomerStatus nameStatus,
             String email,

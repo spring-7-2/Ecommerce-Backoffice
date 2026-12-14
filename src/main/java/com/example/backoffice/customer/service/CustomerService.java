@@ -40,35 +40,32 @@ public class CustomerService {
         } else {
             sort = Sort.by(sortBy).descending();
         }
+
         Pageable pageable = PageRequest.of(page - 1, size, sort);
+
         // 1. 고객 조회
         Page<Customer> customers;
         if (keyword == null || keyword.isBlank()) {
             if (status == null) {
                 // 1. 전체 고객 조회
-                customers = customerRepository.findAll(pageable);
+                customers = customerRepository.findByIsDeletedFalse(pageable);
             } else {
                 // 2. 상태만 검색
-                customers = customerRepository.findByStatus(
-                        status, pageable
-                );
+                customers = customerRepository.findByStatusAndIsDeletedFalse(
+                        status, pageable);
             }
         } else {
 
             if (status == null) {
                 // 3. 이름 또는 이메일 검색
                 customers = customerRepository
-                        .findByNameContainingOrEmailContaining(
-                                keyword, keyword, pageable
-                        );
+                        .findByNameContainingAndIsDeletedFalseOrEmailContainingAndIsDeletedFalse(
+                                keyword, keyword, pageable);
             } else {
                 // 4. 이름 또는 이메일 검색 + 상태 필터
                 customers = customerRepository
-                        .findByNameContainingAndStatusOrEmailContainingAndStatus(
-                                keyword, status,
-                                keyword, status,
-                                pageable
-                        );
+                        .findByNameContainingAndStatusAndIsDeletedFalseOrEmailContainingAndStatusAndIsDeletedFalse(
+                                keyword, status, keyword, status, pageable);
             }
         }
         // 2. 고객 Entity를 DTO로 변환
@@ -97,14 +94,22 @@ public class CustomerService {
     // 고객 상세 조회
     @Transactional(readOnly = true)
     public CustomerGetResponseDto getCustomer(Long customerId) {
-        Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new BusinessException(ErrorCode.CUSTOMER_NOT_FOUND));
-        return new CustomerGetResponseDto(customer.getId(), customer.getName(), customer.getEmail(), customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt());
+        Customer customer = customerRepository.findByIdAndIsDeletedFalse(customerId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.CUSTOMER_NOT_FOUND));
+        return new CustomerGetResponseDto(
+                customer.getId(),
+                customer.getName(),
+                customer.getEmail(),
+                customer.getPhoneNumber(),
+                customer.getStatus(),
+                customer.getCreatedAt());
     }
 
     // 고객 정보 수정
     @Transactional
     public CustomerUpdateResponse updateCustomer(Long customerId, CustomerUpdateRequest request) {
-        Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new BusinessException(ErrorCode.CUSTOMER_NOT_FOUND));
+        Customer customer = customerRepository.findByIdAndIsDeletedFalse(customerId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.CUSTOMER_NOT_FOUND));
         // 이메일 중복 검증
         if (request.getEmail() != null &&
                 customerRepository.existsByEmailAndIdNot(request.getEmail(), customerId)) {
@@ -117,7 +122,8 @@ public class CustomerService {
     //고객 상태 변경
     @Transactional
     public CustomerUpdateResponse updateStatus(Long customerId, CustomerUpdateStatusRequest request) {
-        Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new BusinessException(ErrorCode.CUSTOMER_NOT_FOUND));
+        Customer customer = customerRepository.findByIdAndIsDeletedFalse(customerId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.CUSTOMER_NOT_FOUND));
         customer.updateStatus(request.getStatus());
         return new CustomerUpdateResponse(customer.getId(), customer.getName(), customer.getEmail(), customer.getPhoneNumber(), customer.getStatus(), customer.getCreatedAt(), customer.getUpdatedAt());
     }
@@ -125,8 +131,9 @@ public class CustomerService {
     //고객 삭제
     @Transactional
     public void delete(Long customerId) {
-        Customer customer = customerRepository.findById(customerId).orElseThrow(() -> new BusinessException(ErrorCode.CUSTOMER_NOT_FOUND));
-        customerRepository.delete(customer);
+        Customer customer = customerRepository.findByIdAndIsDeletedFalse(customerId).orElseThrow(() -> new BusinessException(
+                        ErrorCode.CUSTOMER_NOT_FOUND));
+        customer.delete();
     }
 
 }
