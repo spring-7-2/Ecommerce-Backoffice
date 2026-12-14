@@ -2,6 +2,14 @@ package com.example.backoffice.order.controller;
 
 import com.example.backoffice.common.dto.ApiResponseDto;
 import com.example.backoffice.common.session.SessionUtil;
+import com.example.backoffice.admin.dto.AdminSessionUserDto;
+import com.example.backoffice.order.dto.OrderCreateRequest;
+import com.example.backoffice.order.dto.OrderCreateResponse;
+import com.example.backoffice.order.dto.OrderPageResponse;
+import com.example.backoffice.order.dto.OrderDetailResponse;
+import com.example.backoffice.order.dto.OrderCancelRequest;
+import com.example.backoffice.order.dto.OrderCancelResponse;
+import com.example.backoffice.order.entity.OrderStatus;
 import com.example.backoffice.order.dto.OrderStatusUpdateRequest;
 import com.example.backoffice.order.dto.OrderStatusUpdateResponse;
 import com.example.backoffice.order.service.OrderService;
@@ -23,7 +31,141 @@ import org.springframework.web.bind.annotation.*;
 public class OrderController {
 
     private final OrderService orderService;
+    /**
+     * 주문 취소 API
+     *
+     * PATCH /api/orders/{orderId}/cancel
+     */
+    @PatchMapping("/{orderId}/cancel")
+    public ResponseEntity<ApiResponseDto<OrderCancelResponse>>
+    cancelOrder(
+            @PathVariable("orderId") Long orderId,
+            @Valid @RequestBody OrderCancelRequest request,
+            HttpServletRequest httpRequest
+    ) {
 
+        // 1. 관리자 로그인 여부 확인
+        SessionUtil.getLoginAdmin(
+                httpRequest.getSession(false)
+        );
+
+        // 2. 주문 취소 Service 호출
+        OrderCancelResponse response =
+                orderService.cancelOrder(orderId, request);
+
+        // 3. 공통 응답 형식으로 반환
+        return ApiResponseDto.ok(
+                "주문이 취소되었습니다.",
+                response
+        );
+    }
+    /**
+     * 주문 상세 조회 API
+     *
+     * GET /api/orders/{orderId}
+     */
+    @GetMapping("/{orderId}")
+    public ResponseEntity<ApiResponseDto<OrderDetailResponse>>
+    getOrder(
+            @PathVariable("orderId") Long orderId,
+            HttpServletRequest httpRequest
+    ) {
+
+        // 1. 관리자 로그인 여부 확인
+        SessionUtil.getLoginAdmin(
+                httpRequest.getSession(false)
+        );
+
+        // 2. 주문 상세 조회 Service 호출
+        OrderDetailResponse response =
+                orderService.getOrder(orderId);
+
+        // 3. 공통 응답 형식으로 결과 반환
+        return ApiResponseDto.ok(
+                "주문 상세 정보를 조회했습니다.",
+                response
+        );
+    }
+    /**
+     * 주문 목록 조회 API
+     *
+     * GET /api/orders
+     */
+    @GetMapping
+    public ResponseEntity<ApiResponseDto<OrderPageResponse>>
+    getOrders(
+            @RequestParam(name = "keyword", required = false)
+            String keyword,
+
+            @RequestParam(name = "customerId", required = false)
+            Long customerId,
+
+            @RequestParam(name = "status", required = false)
+            OrderStatus status,
+
+            @RequestParam(name = "page", defaultValue = "1")
+            int page,
+
+            @RequestParam(name = "size", defaultValue = "10")
+            int size,
+
+            @RequestParam(name = "sort", defaultValue = "createdAt,desc")
+            String sort,
+
+            HttpServletRequest httpRequest
+    ) {
+
+        // 1. 관리자 로그인 여부 확인
+        SessionUtil.getLoginAdmin(
+                httpRequest.getSession(false)
+        );
+
+        // 2. 주문 목록 조회 Service 호출
+        OrderPageResponse response = orderService.getOrders(
+                keyword,
+                customerId,
+                status,
+                page,
+                size,
+                sort
+        );
+
+        // 3. 공통 응답 형식으로 반환
+        return ApiResponseDto.ok(
+                "주문 목록을 조회했습니다.",
+                response
+        );
+    }
+    /**
+     * 주문 생성 API
+     *
+     * POST /api/orders
+     */
+    @PostMapping
+    public ResponseEntity<ApiResponseDto<OrderCreateResponse>>
+    createOrder(
+            @Valid @RequestBody OrderCreateRequest request,
+            HttpServletRequest httpRequest
+    ) {
+        // 1. 관리자 로그인 여부 확인
+        AdminSessionUserDto loginAdmin =
+                SessionUtil.getLoginAdmin(
+                        httpRequest.getSession(false)
+                );
+
+        // 2. 주문 생성 Service 호출
+        OrderCreateResponse response =
+                orderService.createOrder(
+                        loginAdmin.adminId(),
+                        request
+                );
+
+        // 3. 공통 응답 형식으로 결과 반환
+        return ApiResponseDto.created(
+                "주문이 생성되었습니다.",
+                response
+        );
+    }
     /**
      * 주문 상태 변경 API
      *
@@ -35,7 +177,7 @@ public class OrderController {
     @PatchMapping("/{orderId}/status")
     public ResponseEntity<ApiResponseDto<OrderStatusUpdateResponse>>
     updateOrderStatus(
-            @PathVariable Long orderId,
+            @PathVariable("orderId") Long orderId,
             @Valid @RequestBody OrderStatusUpdateRequest request,
             HttpServletRequest httpRequest
     ) {

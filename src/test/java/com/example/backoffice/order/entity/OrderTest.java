@@ -2,8 +2,9 @@ package com.example.backoffice.order.entity;
 
 import com.example.backoffice.common.exception.BusinessException;
 import org.junit.jupiter.api.Test;
-
+import com.example.backoffice.product.entity.Product;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 /**
  * 주문 상태 변경 및 취소 규칙을 검증하는 테스트 클래스
@@ -16,11 +17,11 @@ class OrderTest {
                 "TEST-ORDER-001",
                 null,
                 null,
+                mock(Product.class),
                 2,
                 10000L
         );
     }
-
     // 신규 주문의 초기 상태 검증
     @Test
     void createOrderStatus() {

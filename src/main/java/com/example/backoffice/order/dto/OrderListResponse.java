@@ -49,6 +49,12 @@ public class OrderListResponse {
     // 주문 등록 관리자 이름 (고객 직접 주문은 NULL)
     private final String adminName;
 
+    // 주문 등록 관리자 이메일
+    private final String adminEmail;
+
+    // 주문 등록 관리자 역할
+    private final String adminRole;
+
     // 주문 생성 일시
     private final LocalDateTime createdAt;
 }
