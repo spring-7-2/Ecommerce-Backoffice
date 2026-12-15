@@ -63,6 +63,7 @@ public class AdminAuthController {
 
 
     @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PatchMapping("/{adminId}/reject")
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> rejectAdmin(
         @PathVariable Long adminId,
         @Valid @RequestBody AdminRejectRequestDto requestDto,
