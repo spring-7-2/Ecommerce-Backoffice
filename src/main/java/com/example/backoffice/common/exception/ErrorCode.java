@@ -34,7 +34,11 @@ public enum ErrorCode {
     SELF_ADMIN_MODIFICATION_NOT_ALLOWED(HttpStatus.FORBIDDEN, "A012", "자기 자신의 역할, 상태 변경이나 삭제는 할 수 없습니다."),
     INVALID_PASSWORD(HttpStatus.UNAUTHORIZED, "A013", "비밀번호가 일치하지 않습니다."),
     SAME_PASSWORD_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "A014", "현재 비밀번호와 동일한 비밀번호로 변경할 수 없습니다."),
-
+    EXPIRED_TOKEN(HttpStatus.UNAUTHORIZED, "A015", "만료된 토큰입니다."),
+    INVALID_SIGNATURE_TOKEN(HttpStatus.UNAUTHORIZED, "A016", "유효하지 않은 토큰 서명입니다."),
+    MALFORMED_TOKEN(HttpStatus.UNAUTHORIZED, "A017", "올바르지 않은 토큰 형식입니다."),
+    INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "A018", "유효하지 않은 토큰입니다."),
+    
     // 고객
     CUSTOMER_NOT_FOUND(HttpStatus.NOT_FOUND, "C001", "존재하지 않는 고객입니다."),
     DUPLICATE_CUSTOMER_EMAIL(HttpStatus.CONFLICT, "C002", "이미 등록된 고객 이메일입니다."),

@@ -27,12 +27,13 @@ public class JwtTokenProvider {
         this.accessTokenValidityMs = accessTokenValidityMs;        
     }
 
-    public String createAccessToken(Long adminId, AdminRole role) {
+    public String createAccessToken(Long adminId, String email, AdminRole role) {
         Date iat = new Date();
         Date exp = new Date(iat.getTime() + accessTokenValidityMs);
 
         return Jwts.builder()
                 .subject(String.valueOf(adminId))
+                .claim("email", email)
                 .claim("role", role.name())
                 .issuedAt(iat)
                 .expiration(exp)

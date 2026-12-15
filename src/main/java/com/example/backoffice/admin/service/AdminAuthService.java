@@ -56,7 +56,7 @@ public class AdminAuthService {
 
         validateAdminStatus(admin);
 
-        String accessToken = jwtTokenProvider.createAccessToken(admin.getId(), admin.getRole());
+        String accessToken = jwtTokenProvider.createAccessToken(admin.getId(), admin.getEmail(), admin.getRole());
 
         return AdminTokenResponseDto.of(accessToken);
     }

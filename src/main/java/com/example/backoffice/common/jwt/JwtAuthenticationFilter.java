@@ -31,10 +31,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (StringUtils.hasText(bearerToken)
             && bearerToken.startsWith("Bearer ")) {
             String token = bearerToken.substring(7);
-            Claims claims = jwtTokenProvider.parseAndValidate(token);
 
-            request.setAttribute("adminId", Long.valueOf(claims.getSubject()));
-            request.setAttribute("role", AdminRole.valueOf(claims.get("role", String.class)));
+            try {
+                Claims claims = jwtTokenProvider.parseAndValidate(token);
+
+                JwtUtil.setAuth(
+                    request, 
+                    Long.valueOf(claims.getSubject()), 
+                    AdminRole.valueOf(claims.get("role", String.class))
+                );
+            } catch (Exception e) {
+                JwtUtil.setException(request, e);
+            }
         }
 
         filterChain.doFilter(request, response);
