@@ -1,22 +1,32 @@
 package com.example.backoffice.order.controller;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.example.backoffice.common.dto.ApiResponseDto;
-import com.example.backoffice.common.jwt.JwtUtil;
-import com.example.backoffice.order.dto.OrderCreateRequest;
-import com.example.backoffice.order.dto.OrderCreateResponse;
-import com.example.backoffice.order.dto.OrderPageResponse;
-import com.example.backoffice.order.dto.OrderDetailResponse;
+import com.example.backoffice.common.security.AdminPrincipal;
 import com.example.backoffice.order.dto.OrderCancelRequest;
 import com.example.backoffice.order.dto.OrderCancelResponse;
-import com.example.backoffice.order.entity.OrderStatus;
+import com.example.backoffice.order.dto.OrderCreateRequest;
+import com.example.backoffice.order.dto.OrderCreateResponse;
+import com.example.backoffice.order.dto.OrderDetailResponse;
+import com.example.backoffice.order.dto.OrderPageResponse;
 import com.example.backoffice.order.dto.OrderStatusUpdateRequest;
 import com.example.backoffice.order.dto.OrderStatusUpdateResponse;
+import com.example.backoffice.order.entity.OrderStatus;
 import com.example.backoffice.order.service.OrderService;
-import jakarta.servlet.http.HttpServletRequest;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
 /**
  * 주문 관리 API 요청을 처리하는 Controller
@@ -35,17 +45,15 @@ public class OrderController {
      *
      * PATCH /api/orders/{orderId}/cancel
      */
+    // 1. 관리자 로그인 여부 확인
+    @PreAuthorize("isAuthenticated()")
     @PatchMapping("/{orderId}/cancel")
     public ResponseEntity<ApiResponseDto<OrderCancelResponse>>
     cancelOrder(
             @PathVariable("orderId") Long orderId,
             @Valid @RequestBody OrderCancelRequest request,
-            HttpServletRequest httpRequest
+            @AuthenticationPrincipal AdminPrincipal principal
     ) {
-
-        // 1. 관리자 로그인 여부 확인
-        JwtUtil.getLoginAdminId(httpRequest);
-
         // 2. 주문 취소 Service 호출
         OrderCancelResponse response =
                 orderService.cancelOrder(orderId, request);
@@ -61,16 +69,14 @@ public class OrderController {
      *
      * GET /api/orders/{orderId}
      */
+    // 1. 관리자 로그인 여부 확인
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{orderId}")
     public ResponseEntity<ApiResponseDto<OrderDetailResponse>>
     getOrder(
             @PathVariable("orderId") Long orderId,
-            HttpServletRequest httpRequest
+            @AuthenticationPrincipal AdminPrincipal principal
     ) {
-
-        // 1. 관리자 로그인 여부 확인
-        JwtUtil.getLoginAdminId(httpRequest);
-
         // 2. 주문 상세 조회 Service 호출
         OrderDetailResponse response =
                 orderService.getOrder(orderId);
@@ -86,6 +92,8 @@ public class OrderController {
      *
      * GET /api/orders
      */
+    // 1. 관리자 로그인 여부 확인
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public ResponseEntity<ApiResponseDto<OrderPageResponse>>
     getOrders(
@@ -107,12 +115,8 @@ public class OrderController {
             @RequestParam(name = "sort", defaultValue = "createdAt,desc")
             String sort,
 
-            HttpServletRequest httpRequest
+            @AuthenticationPrincipal AdminPrincipal principal
     ) {
-
-        // 1. 관리자 로그인 여부 확인
-        JwtUtil.getLoginAdminId(httpRequest);
-
         // 2. 주문 목록 조회 Service 호출
         OrderPageResponse response = orderService.getOrders(
                 keyword,
@@ -134,14 +138,15 @@ public class OrderController {
      *
      * POST /api/orders
      */
+    // 1. 관리자 로그인 여부 확인
+    @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<ApiResponseDto<OrderCreateResponse>>
     createOrder(
             @Valid @RequestBody OrderCreateRequest request,
-            HttpServletRequest httpRequest
+            @AuthenticationPrincipal AdminPrincipal principal
     ) {
-        // 1. 관리자 로그인 여부 확인
-        Long loginAdminId = JwtUtil.getLoginAdminId(httpRequest);
+        Long loginAdminId = principal.adminId();
 
         // 2. 주문 생성 Service 호출
         OrderCreateResponse response =
@@ -164,16 +169,15 @@ public class OrderController {
      * PENDING → SHIPPING
      * SHIPPING → DELIVERED
      */
+    // 1. 관리자 로그인 여부 확인
+    @PreAuthorize("isAuthenticated()")
     @PatchMapping("/{orderId}/status")
     public ResponseEntity<ApiResponseDto<OrderStatusUpdateResponse>>
     updateOrderStatus(
             @PathVariable("orderId") Long orderId,
             @Valid @RequestBody OrderStatusUpdateRequest request,
-            HttpServletRequest httpRequest
+            @AuthenticationPrincipal AdminPrincipal principal
     ) {
-        // 1. 관리자 로그인 여부 확인
-        JwtUtil.getLoginAdminId(httpRequest);
-
         // 2. 주문 상태 변경 Service 호출
         OrderStatusUpdateResponse response =
                 orderService.updateOrderStatus(orderId, request);

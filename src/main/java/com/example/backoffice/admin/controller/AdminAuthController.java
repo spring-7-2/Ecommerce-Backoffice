@@ -1,6 +1,8 @@
 package com.example.backoffice.admin.controller;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,10 +15,9 @@ import com.example.backoffice.admin.dto.AdminRejectRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
 import com.example.backoffice.admin.dto.AdminSignupRequestDto;
 import com.example.backoffice.admin.dto.AdminTokenResponseDto;
-import com.example.backoffice.admin.entity.AdminRole;
 import com.example.backoffice.admin.service.AdminAuthService;
 import com.example.backoffice.common.dto.ApiResponseDto;
-import com.example.backoffice.common.jwt.JwtUtil;
+import com.example.backoffice.common.security.AdminPrincipal;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -47,27 +48,27 @@ public class AdminAuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<ApiResponseDto<Void>> logout(HttpServletRequest httpRequest) {
-                return ApiResponseDto.ok("로그아웃되었습니다.");
+        return ApiResponseDto.ok("로그아웃되었습니다.");
     }
 
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     @PatchMapping("/{adminId}/approve")
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> approveAdmin(
         @PathVariable Long adminId,
         HttpServletRequest httpRequest
     ) {
-        JwtUtil.requireRoles(httpRequest, AdminRole.SUPER_ADMIN);
         AdminResponseDto responseDto = adminAuthService.approveAdmin(adminId);
         return ApiResponseDto.ok("관리자 가입이 승인되었습니다.", responseDto);
     }
 
 
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     @PatchMapping("/{adminId}/reject")
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> rejectAdmin(
         @PathVariable Long adminId,
         @Valid @RequestBody AdminRejectRequestDto requestDto,
-        HttpServletRequest httpRequest
+        @AuthenticationPrincipal AdminPrincipal principal
     ) {
-        JwtUtil.requireRoles(httpRequest, AdminRole.SUPER_ADMIN);
         AdminResponseDto responseDto = adminAuthService.rejectAdmin(adminId, requestDto);
         return ApiResponseDto.ok("관리자 가입이 거절되었습니다.", responseDto);
     }
