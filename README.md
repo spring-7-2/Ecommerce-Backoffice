@@ -47,7 +47,7 @@
 - 주문 진행 단계에 따른 주문 상태 변경
 - 주문 상태 및 취소 사유 관리
 
-**리뷰 관리**
+**리뷰 관리**<br/>
 상품 상세 조회 시 리뷰 통계와 최신 리뷰 정보를 함께 제공하여 상품에 대한 고객 평가를 효율적으로 파악할 수 있도록 합니다.
 
 **리뷰 통계**
@@ -58,7 +58,7 @@
 - 고객명, 평점, 리뷰 내용, 작성일 제공
 - 기존 상품 상세 조회 API와 리뷰 정보 연계
 
-**대시보드**
+**대시보드**<br/>
 시스템 전반의 주요 운영 지표를 통합적으로 제공하여 관리자가 서비스 운영 현황을 신속하게 파악하고 효율적인 의사결정을 내릴 수 있도록 합니다.
 
 ### 시연 영상
@@ -126,16 +126,16 @@ BusinessException, ErrorCode, GlobalExceptionHandler를 활용하여 전역 예�
 **상품 관리**
 ![](https://velog.velcdn.com/images/codbs430/post/8d475ebb-8c7c-46a1-a4ec-6978b8bac126/image.png)
 
-**고객 관리**
+**고객 관리**<br/>
 ![](https://velog.velcdn.com/images/codbs430/post/509f0848-49be-4cf0-8c0e-043ea2eb1221/image.png)
 
-**관리자 관리**
+**관리자 관리**<br/>
 ![](https://velog.velcdn.com/images/codbs430/post/69200a3f-da4f-4309-80f8-465b203ebae9/image.png)
 
 **회원가입 및 인증**
 ![](https://velog.velcdn.com/images/codbs430/post/61354b43-1c7f-46cf-a464-337b2d4a6815/image.png)
 
-**리뷰 관리**
+**리뷰 관리**<br/>
 ![](https://velog.velcdn.com/images/codbs430/post/642cec4e-8f1a-4c82-8d28-d88444c74030/image.png)
 
 
