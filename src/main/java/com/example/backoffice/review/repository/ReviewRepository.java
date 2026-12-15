@@ -13,15 +13,15 @@ import com.example.backoffice.review.entity.Review;
 
 public interface ReviewRepository extends JpaRepository<Review, Long> {
   Optional<Review> findByIdAndIsDeletedFalse(Long id);
-  List<Review> findAllByProductIdAndIsDeletedFalseOrderByCreatedAtDescIdDesc(Long productId);
-  List<Review> findTop3ByProductIdAndIsDeletedFalseOrderByCreatedAtDescIdDesc(Long productId);
+
+  List<Review> findTop3ByOrderProductIdAndIsDeletedFalseOrderByCreatedAtDescIdDesc(Long productId);
 
   @Query(value = """
       SELECT r
       FROM Review r
       JOIN FETCH r.order o
       JOIN FETCH o.customer c
-      JOIN FETCH r.product p
+      JOIN FETCH o.product p
       WHERE r.isDeleted = false
         AND (:rating IS NULL OR r.rating = :rating)
         AND (
@@ -34,7 +34,7 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
       FROM Review r
       JOIN r.order o
       JOIN o.customer c
-      JOIN r.product p
+      JOIN o.product p
       WHERE r.isDeleted = false
         AND (:rating IS NULL OR r.rating = :rating)
         AND (
@@ -49,6 +49,7 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
       Pageable pageable);
 
   long countByIsDeletedFalse();
+
   long countByIsDeletedFalseAndRating(Integer rating);
 
   @Query("SELECT COALESCE(AVG(r.rating), 0.0) FROM Review r WHERE r.isDeleted = false")
@@ -57,8 +58,9 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
   @Query("""
       SELECT r.rating, COUNT(r)
       FROM Review r
-      WHERE r.isDeleted = false
+      WHERE r.order.product.id = :productId
+        AND r.isDeleted = false
       GROUP BY r.rating
       """)
-  List<Object[]> countGroupByRating();
+  List<Object[]> countGroupByRatingByProductId(@Param("productId") Long productId);
 }

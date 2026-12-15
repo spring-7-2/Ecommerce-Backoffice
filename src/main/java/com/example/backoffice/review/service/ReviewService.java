@@ -45,28 +45,29 @@ public class ReviewService {
 
     @Transactional(readOnly = true)
     public ProductReviewSummaryDto getProductReviewSummary(Long productId) {
-        List<Review> allReviews = reviewRepository.findAllByProductIdAndIsDeletedFalseOrderByCreatedAtDescIdDesc(productId);
-
-        long totalCount = allReviews.size();
-
-        double averageRating = totalCount == 0
-                ? 0.0
-                : allReviews.stream()
-                        .mapToInt(Review::getRating)
-                        .average()
-                        .orElse(0.0) * 10.0;
-        averageRating /= 10;
-
         Map<Integer, Long> ratingCounts = new LinkedHashMap<>();
         for (int score = 1; score <= 5; score++) {
             ratingCounts.put(score, 0L);
         }
-        for (Review review : allReviews) {
-            ratingCounts.computeIfPresent(review.getRating(), (k, v) -> v + 1L);
+
+        List<Object[]> results = reviewRepository.countGroupByRatingByProductId(productId);
+
+        long totalCount = 0;
+        long totalScore = 0;
+
+        for (Object[] row : results) {
+            int rating = ((Number) row[0]).intValue(); // 별점 (1~5)
+            long count = ((Number) row[1]).longValue(); // 해당 별점 개수
+
+            ratingCounts.put(rating, count); // 전체 별점별 개수 반영
+            totalCount += count;
+            totalScore += (rating * count);
         }
 
+        double averageRating = (totalCount == 0) ? 0.0 : (double) totalScore / totalCount;
+
         List<RecentReviewDto> recentReviews = reviewRepository
-                .findTop3ByProductIdAndIsDeletedFalseOrderByCreatedAtDescIdDesc(productId)
+                .findTop3ByOrderProductIdAndIsDeletedFalseOrderByCreatedAtDescIdDesc(productId)
                 .stream()
                 .map(RecentReviewDto::from)
                 .toList();

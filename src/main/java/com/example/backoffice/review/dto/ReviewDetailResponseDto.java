@@ -14,7 +14,7 @@ public record ReviewDetailResponseDto(
 ) {
     public static ReviewDetailResponseDto from(Review review) {
         return new ReviewDetailResponseDto(
-                review.getProduct().getName(),
+                review.getOrder().getProduct().getName(),
                 review.getOrder().getCustomer().getName(),
                 review.getOrder().getCustomer().getEmail(),
                 review.getCreatedAt(),
