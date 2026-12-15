@@ -2,8 +2,10 @@
 @email = super@test.com
 @password = 1q2w3e4r
 @customerId = 1
+@accessToken = {{login.response.body.$.data.accessToken}}
 
 ### 0. 관리자 로그인
+# @name login
 POST {{host}}/api/admins/login
 Content-Type: application/json
 
@@ -12,20 +14,29 @@ Content-Type: application/json
     "password": "{{password}}"
 }
 
+###
+> {%
+    client.global.set("token", response.body.accessToken);
+%}
+
 ### 1-1. 고객 리스트 전체 조회
 GET {{host}}/api/customers
+Authorization: Bearer {{accessToken}}
 Accept: application/json
 
 ### 1-2. 고객 리스트 검색 조회 (keyword 파라미터 포함)
 GET {{host}}/api/customers?keyword=철수
+Authorization: Bearer {{accessToken}}
 Accept: application/json
 
 ### 2. 고객 상세 조회
 GET {{host}}/api/customers/{{customerId}}
+Authorization: Bearer {{accessToken}}
 Accept: application/json
 
 ### 3. 고객 정보 수정 (CustomerUpdateRequest 필드에 맞게 수정 필요)
 PATCH {{host}}/api/customers/{{customerId}}
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -36,6 +47,7 @@ Content-Type: application/json
 
 ### 4. 고객 상태 변경 (Enum 값 문자열 그대로 전송)
 PATCH {{host}}/api/customers/{{customerId}}/status
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -44,4 +56,5 @@ Content-Type: application/json
 
 ### 5. 고객 삭제
 DELETE {{host}}/api/customers/{{customerId}}
+Authorization: Bearer {{accessToken}}
 Accept: application/json

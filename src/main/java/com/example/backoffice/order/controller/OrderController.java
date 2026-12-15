@@ -1,8 +1,7 @@
 package com.example.backoffice.order.controller;
 
 import com.example.backoffice.common.dto.ApiResponseDto;
-import com.example.backoffice.common.session.SessionUtil;
-import com.example.backoffice.admin.dto.AdminSessionUserDto;
+import com.example.backoffice.common.jwt.JwtUtil;
 import com.example.backoffice.order.dto.OrderCreateRequest;
 import com.example.backoffice.order.dto.OrderCreateResponse;
 import com.example.backoffice.order.dto.OrderPageResponse;
@@ -45,9 +44,7 @@ public class OrderController {
     ) {
 
         // 1. 관리자 로그인 여부 확인
-        SessionUtil.getLoginAdmin(
-                httpRequest.getSession(false)
-        );
+        JwtUtil.getLoginAdminId(httpRequest);
 
         // 2. 주문 취소 Service 호출
         OrderCancelResponse response =
@@ -72,9 +69,7 @@ public class OrderController {
     ) {
 
         // 1. 관리자 로그인 여부 확인
-        SessionUtil.getLoginAdmin(
-                httpRequest.getSession(false)
-        );
+        JwtUtil.getLoginAdminId(httpRequest);
 
         // 2. 주문 상세 조회 Service 호출
         OrderDetailResponse response =
@@ -116,9 +111,7 @@ public class OrderController {
     ) {
 
         // 1. 관리자 로그인 여부 확인
-        SessionUtil.getLoginAdmin(
-                httpRequest.getSession(false)
-        );
+        JwtUtil.getLoginAdminId(httpRequest);
 
         // 2. 주문 목록 조회 Service 호출
         OrderPageResponse response = orderService.getOrders(
@@ -148,15 +141,12 @@ public class OrderController {
             HttpServletRequest httpRequest
     ) {
         // 1. 관리자 로그인 여부 확인
-        AdminSessionUserDto loginAdmin =
-                SessionUtil.getLoginAdmin(
-                        httpRequest.getSession(false)
-                );
+        Long loginAdminId = JwtUtil.getLoginAdminId(httpRequest);
 
         // 2. 주문 생성 Service 호출
         OrderCreateResponse response =
                 orderService.createOrder(
-                        loginAdmin.adminId(),
+                        loginAdminId,
                         request
                 );
 
@@ -182,7 +172,7 @@ public class OrderController {
             HttpServletRequest httpRequest
     ) {
         // 1. 관리자 로그인 여부 확인
-        SessionUtil.getLoginAdmin(httpRequest.getSession(false));
+        JwtUtil.getLoginAdminId(httpRequest);
 
         // 2. 주문 상태 변경 Service 호출
         OrderStatusUpdateResponse response =

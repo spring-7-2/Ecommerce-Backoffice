@@ -6,11 +6,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.backoffice.common.dto.ApiResponseDto;
-import com.example.backoffice.common.session.SessionUtil;
+import com.example.backoffice.common.jwt.JwtUtil;
 import com.example.backoffice.dashboard.dto.DashboardResponseDto;
 import com.example.backoffice.dashboard.service.DashboardService;
 
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -21,9 +21,9 @@ public class DashboardController {
 
     @GetMapping
     public ResponseEntity<ApiResponseDto<DashboardResponseDto>> getDashboard(
-        HttpSession session
+        HttpServletRequest httpRequest
     ) {
-        SessionUtil.getLoginAdmin(session);
+        JwtUtil.getLoginAdminId(httpRequest);
         DashboardResponseDto responseDto = dashboardService.getDashboard();
         return ApiResponseDto.ok("대시보드 데이터를 조회했습니다.", responseDto);
     }

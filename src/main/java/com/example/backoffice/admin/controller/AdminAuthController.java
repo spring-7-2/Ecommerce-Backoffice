@@ -11,15 +11,14 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.backoffice.admin.dto.AdminLoginRequestDto;
 import com.example.backoffice.admin.dto.AdminRejectRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
-import com.example.backoffice.admin.dto.AdminSessionUserDto;
 import com.example.backoffice.admin.dto.AdminSignupRequestDto;
+import com.example.backoffice.admin.dto.AdminTokenResponseDto;
 import com.example.backoffice.admin.entity.AdminRole;
 import com.example.backoffice.admin.service.AdminAuthService;
 import com.example.backoffice.common.dto.ApiResponseDto;
-import com.example.backoffice.common.session.ActiveSessionStore;
-import com.example.backoffice.common.session.SessionUtil;
+import com.example.backoffice.common.jwt.JwtUtil;
 
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -28,7 +27,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/admins")
 public class AdminAuthController {
     private final AdminAuthService adminAuthService;
-    private final ActiveSessionStore activeSessionStore;
 
     @PostMapping("/signup")
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> signup(
@@ -39,44 +37,25 @@ public class AdminAuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponseDto<AdminSessionUserDto>> login(
-        @Valid @RequestBody AdminLoginRequestDto requestDto,
-        HttpSession session
+    public ResponseEntity<ApiResponseDto<AdminTokenResponseDto>> login(
+        @Valid @RequestBody AdminLoginRequestDto requestDto
     ) {
-        AdminSessionUserDto responseDto = adminAuthService.login(requestDto);
-
-        SessionUtil.setLoginAdmin(session, responseDto);
-        activeSessionStore.register(responseDto.adminId(), session);
+        AdminTokenResponseDto responseDto = adminAuthService.login(requestDto);
 
         return ApiResponseDto.ok("로그인되었습니다.", responseDto);
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponseDto<Void>> logout(HttpSession session) {
-        Long adminId = null;
-        if (session != null) {
-            try {
-                Object attr = session.getAttribute(SessionUtil.LOGIN_ADMIN);
-                if (attr instanceof AdminSessionUserDto loginAdmin) {
-                    adminId = loginAdmin.adminId();
-                }
-            } catch (IllegalStateException ignored) {
-            }            
-        }
-
-        SessionUtil.invalidate(session);
-        if (adminId != null) {
-            activeSessionStore.remove(adminId, session);
-        }
-        return ApiResponseDto.ok("로그아웃되었습니다.");
+    public ResponseEntity<ApiResponseDto<Void>> logout(HttpServletRequest httpRequest) {
+                return ApiResponseDto.ok("로그아웃되었습니다.");
     }
 
     @PatchMapping("/{adminId}/approve")
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> approveAdmin(
         @PathVariable Long adminId,
-        HttpSession session
+        HttpServletRequest httpRequest
     ) {
-        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
+        JwtUtil.requireRoles(httpRequest, AdminRole.SUPER_ADMIN);
         AdminResponseDto responseDto = adminAuthService.approveAdmin(adminId);
         return ApiResponseDto.ok("관리자 가입이 승인되었습니다.", responseDto);
     }
@@ -86,9 +65,9 @@ public class AdminAuthController {
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> rejectAdmin(
         @PathVariable Long adminId,
         @Valid @RequestBody AdminRejectRequestDto requestDto,
-        HttpSession session
+        HttpServletRequest httpRequest
     ) {
-        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
+        JwtUtil.requireRoles(httpRequest, AdminRole.SUPER_ADMIN);
         AdminResponseDto responseDto = adminAuthService.rejectAdmin(adminId, requestDto);
         return ApiResponseDto.ok("관리자 가입이 거절되었습니다.", responseDto);
     }
