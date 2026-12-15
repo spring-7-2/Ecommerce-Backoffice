@@ -20,15 +20,14 @@ import com.example.backoffice.admin.dto.AdminListResponseDto;
 import com.example.backoffice.admin.dto.AdminPasswordUpdateRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
 import com.example.backoffice.admin.dto.AdminRoleUpdateRequestDto;
-import com.example.backoffice.admin.dto.AdminSessionUserDto;
 import com.example.backoffice.admin.dto.AdminStatusUpdateRequestDto;
 import com.example.backoffice.admin.entity.AdminRole;
 import com.example.backoffice.admin.entity.AdminStatus;
 import com.example.backoffice.admin.service.AdminService;
 import com.example.backoffice.common.dto.ApiResponseDto;
-import com.example.backoffice.common.session.SessionUtil;
+import com.example.backoffice.common.jwt.JwtUtil;
 
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -44,9 +43,9 @@ public class AdminController {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) AdminRole role,
             @RequestParam(required = false) AdminStatus status,
-            HttpSession session
+            HttpServletRequest httpRequest
     ) {
-        SessionUtil.getLoginAdmin(session);
+        JwtUtil.requireRoles(httpRequest, AdminRole.SUPER_ADMIN);
         Page<AdminListResponseDto> responseDto = adminService.getAdmins(keyword, role, status, pageable);
         return ApiResponseDto.ok("관리자 목록을 조회했습니다.", responseDto);
     }
@@ -54,9 +53,9 @@ public class AdminController {
     @GetMapping("/{adminId}")
     public ResponseEntity<ApiResponseDto<AdminDetailResponseDto>> getAdmin(
             @PathVariable Long adminId,
-            HttpSession session
+            HttpServletRequest httpRequest
     ) {
-        SessionUtil.getLoginAdmin(session);
+        JwtUtil.getLoginAdminId(httpRequest);
         AdminDetailResponseDto responseDto = adminService.getAdmin(adminId);
         return ApiResponseDto.ok("관리자 상세 정보를 조회했습니다.", responseDto);
     }
@@ -65,10 +64,10 @@ public class AdminController {
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> updateRole(
             @PathVariable Long adminId,
             @Valid @RequestBody AdminRoleUpdateRequestDto requestDto,
-            HttpSession session
+            HttpServletRequest httpRequest
     ) {
-        AdminSessionUserDto loginAdmin = SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
-        AdminResponseDto responseDto = adminService.updateRole(loginAdmin.adminId(), adminId, requestDto);
+        Long loginAdminId = JwtUtil.requireRoles(httpRequest, AdminRole.SUPER_ADMIN);
+        AdminResponseDto responseDto = adminService.updateRole(loginAdminId, adminId, requestDto);
         return ApiResponseDto.ok("관리자 역할이 변경되었습니다.", responseDto);
     }
 
@@ -76,10 +75,10 @@ public class AdminController {
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> updateStatus(
             @PathVariable Long adminId,
             @Valid @RequestBody AdminStatusUpdateRequestDto requestDto,
-            HttpSession session
+            HttpServletRequest httpRequest
     ) {
-        AdminSessionUserDto loginAdmin = SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
-        AdminResponseDto responseDto = adminService.updateStatus(loginAdmin.adminId(), adminId, requestDto);
+        Long loginAdminId = JwtUtil.requireRoles(httpRequest, AdminRole.SUPER_ADMIN);
+        AdminResponseDto responseDto = adminService.updateStatus(loginAdminId, adminId, requestDto);
         return ApiResponseDto.ok("관리자 상태가 변경되었습니다.", responseDto);
     }
 
@@ -87,9 +86,9 @@ public class AdminController {
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> updateInfo(
             @PathVariable Long adminId,
             @Valid @RequestBody AdminInfoUpdateRequestDto requestDto,
-            HttpSession session
+            HttpServletRequest httpRequest
     ) {
-        SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
+        JwtUtil.requireRoles(httpRequest, AdminRole.SUPER_ADMIN);
         AdminResponseDto responseDto = adminService.updateInfo(adminId, requestDto);
         return ApiResponseDto.ok("관리자 정보가 변경되었습니다.", responseDto);
     }
@@ -97,42 +96,39 @@ public class AdminController {
     @DeleteMapping("/{adminId}")
     public ResponseEntity<ApiResponseDto<Void>> deleteAdmin(
             @PathVariable Long adminId,
-            HttpSession session
+            HttpServletRequest httpRequest
     ) {
-        AdminSessionUserDto loginAdmin = SessionUtil.requireRoles(session, AdminRole.SUPER_ADMIN);
-        adminService.deleteAdmin(loginAdmin.adminId(), adminId);
+        Long loginAdminId = JwtUtil.requireRoles(httpRequest, AdminRole.SUPER_ADMIN);
+        adminService.deleteAdmin(loginAdminId, adminId);
         return ApiResponseDto.ok("관리자가 삭제되었습니다.");
     }    
 
     @GetMapping("/me")
     public ResponseEntity<ApiResponseDto<AdminDetailResponseDto>> getMyAdmin(
-            HttpSession session
+            HttpServletRequest httpRequest
     ) {
-        AdminSessionUserDto loginAdmin = SessionUtil.getLoginAdmin(session);
-        AdminDetailResponseDto responseDto = adminService.getAdmin(loginAdmin.adminId());
+        Long loginAdminId = JwtUtil.getLoginAdminId(httpRequest);
+        AdminDetailResponseDto responseDto = adminService.getAdmin(loginAdminId);
         return ApiResponseDto.ok("내 상세 정보를 조회했습니다.", responseDto);
     }
 
     @PatchMapping("/me/password")
     public ResponseEntity<ApiResponseDto<Void>> updateMyPassword(
             @Valid @RequestBody AdminPasswordUpdateRequestDto requestDto,
-            HttpSession session
+            HttpServletRequest httpRequest
     ) {
-        AdminSessionUserDto loginAdmin = SessionUtil.getLoginAdmin(session);
-        adminService.updatePassword(loginAdmin.adminId(), requestDto);
+        Long loginAdminId = JwtUtil.getLoginAdminId(httpRequest);
+        adminService.updatePassword(loginAdminId, requestDto);
         return ApiResponseDto.ok("비밀번호가 변경되었습니다.", null);
     }
 
     @PatchMapping("/me/info")
     public ResponseEntity<ApiResponseDto<AdminResponseDto>> updateMyInfo(
             @Valid @RequestBody AdminInfoUpdateRequestDto requestDto,
-            HttpSession session
+            HttpServletRequest httpRequest
     ) {
-        AdminSessionUserDto loginAdmin = SessionUtil.getLoginAdmin(session);
-        AdminResponseDto responseDto = adminService.updateInfo(loginAdmin.adminId(), requestDto);
-
-        AdminSessionUserDto updatedSessionAdmin = new AdminSessionUserDto(loginAdmin.adminId(), responseDto.email(), loginAdmin.role());
-        SessionUtil.setLoginAdmin(session, updatedSessionAdmin);
+        Long loginAdminId = JwtUtil.getLoginAdminId(httpRequest);
+        AdminResponseDto responseDto = adminService.updateInfo(loginAdminId, requestDto);
 
         return ApiResponseDto.ok("정보가 변경되었습니다.", responseDto);
     }

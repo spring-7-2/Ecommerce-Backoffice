@@ -12,15 +12,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.backoffice.admin.dto.AdminSessionUserDto;
 import com.example.backoffice.admin.entity.AdminRole;
 import com.example.backoffice.common.dto.ApiResponseDto;
-import com.example.backoffice.common.session.SessionUtil;
+import com.example.backoffice.common.jwt.JwtUtil;
 import com.example.backoffice.review.dto.ReviewDetailResponseDto;
 import com.example.backoffice.review.dto.ReviewListResponseDto;
 import com.example.backoffice.review.service.ReviewService;
 
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -34,9 +33,9 @@ public class ReviewController {
         @RequestParam(required = false) String keyword,
         @RequestParam(required = false) Integer rating,
         @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
-        HttpSession session
+        HttpServletRequest httpRequest
     ) {
-        SessionUtil.getLoginAdmin(session);
+        JwtUtil.getLoginAdminId(httpRequest);
         Page<ReviewListResponseDto> response = reviewService.getReviews(keyword, rating, pageable);
         return ApiResponseDto.ok("리뷰 목록을 조회했습니다.", response);
     }
@@ -44,9 +43,9 @@ public class ReviewController {
     @GetMapping("/{reviewId}")
     public ResponseEntity<ApiResponseDto<ReviewDetailResponseDto>> getReview(
             @PathVariable Long reviewId,
-            HttpSession session
+            HttpServletRequest httpRequest
     ) {
-        SessionUtil.getLoginAdmin(session);
+        JwtUtil.getLoginAdminId(httpRequest);
         ReviewDetailResponseDto responseDto = reviewService.getReview(reviewId);
         return ApiResponseDto.ok("리뷰 상세 정보를 조회했습니다.", responseDto);
     }
@@ -54,10 +53,10 @@ public class ReviewController {
     @DeleteMapping("/{reviewId}")
     public ResponseEntity<ApiResponseDto<Void>> deleteReview(
             @PathVariable Long reviewId,
-            HttpSession session
+            HttpServletRequest httpRequest
     ) {
-        AdminSessionUserDto loginAdmin = SessionUtil.requireRoles(session, AdminRole.OPERATION_ADMIN);
-        reviewService.deleteReview(loginAdmin.adminId(), reviewId);
+        Long loginAdminId = JwtUtil.requireRoles(httpRequest, AdminRole.OPERATION_ADMIN);
+        reviewService.deleteReview(loginAdminId, reviewId);
         return ApiResponseDto.ok("리뷰가 삭제되었습니다.", null);
     }
 }

@@ -6,13 +6,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.backoffice.admin.dto.AdminLoginRequestDto;
 import com.example.backoffice.admin.dto.AdminRejectRequestDto;
 import com.example.backoffice.admin.dto.AdminResponseDto;
-import com.example.backoffice.admin.dto.AdminSessionUserDto;
 import com.example.backoffice.admin.dto.AdminSignupRequestDto;
+import com.example.backoffice.admin.dto.AdminTokenResponseDto;
 import com.example.backoffice.admin.entity.Admin;
 import com.example.backoffice.admin.repository.AdminRepository;
 import com.example.backoffice.common.config.PasswordEncoder;
 import com.example.backoffice.common.exception.BusinessException;
 import com.example.backoffice.common.exception.ErrorCode;
+import com.example.backoffice.common.jwt.JwtTokenProvider;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 public class AdminAuthService {
     private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @Transactional
     public AdminResponseDto signup(AdminSignupRequestDto requestDto) {
@@ -42,7 +44,7 @@ public class AdminAuthService {
     }
 
     @Transactional(readOnly = true)
-    public AdminSessionUserDto login(AdminLoginRequestDto requestDto) {
+    public AdminTokenResponseDto login(AdminLoginRequestDto requestDto) {
         String normalizedEmail = requestDto.email().trim().toLowerCase();
 
         Admin admin = adminRepository.findByEmailAndIsDeletedFalse(normalizedEmail)
@@ -54,7 +56,9 @@ public class AdminAuthService {
 
         validateAdminStatus(admin);
 
-        return new AdminSessionUserDto(admin);
+        String accessToken = jwtTokenProvider.createAccessToken(admin.getId(), admin.getEmail(), admin.getRole());
+
+        return AdminTokenResponseDto.of(accessToken);
     }
 
     @Transactional
