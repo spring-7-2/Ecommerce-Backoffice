@@ -18,7 +18,7 @@ public record ReviewListResponseDto(
                 review.getId(),
                 review.getOrder().getOrderNumber(),
                 review.getOrder().getCustomer().getName(),
-                review.getProduct().getName(),
+                review.getOrder().getProduct().getName(),
                 review.getRating(),
                 review.getContent(),
                 review.getCreatedAt()

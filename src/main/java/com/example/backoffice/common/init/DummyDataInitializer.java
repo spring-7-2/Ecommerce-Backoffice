@@ -124,13 +124,9 @@ public class DummyDataInitializer {
                     Order o2 = orders.size() > 1 ? orders.get(1) : o1;
                     Order o3 = orders.size() > 2 ? orders.get(2) : o1;
 
-                    Product p1 = o1.getProduct();
-                    Product p2 = o2.getProduct();
-                    Product p3 = o3.getProduct();
-
-                    Review r1 = new Review(o1, p1, 5, "키감이 아주 좋고 마감도 깔끔합니다.");
-                    Review r2 = new Review(o2, p2, 4, "핏이 마음에 들어요. 배송도 빨랐습니다.");
-                    Review r3 = new Review(o3, p3, 2, "기대했던 것보다 조금 아쉬워요.");
+                    Review r1 = new Review(o1, 5, "키감이 아주 좋고 마감도 깔끔합니다.");
+                    Review r2 = new Review(o2, 4, "핏이 마음에 들어요. 배송도 빨랐습니다.");
+                    Review r3 = new Review(o3, 2, "기대했던 것보다 조금 아쉬워요.");
 
                     reviewRepository.saveAll(List.of(r1, r2, r3));
                 }

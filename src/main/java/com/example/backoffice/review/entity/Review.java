@@ -30,18 +30,14 @@ public class Review extends BaseWithDeleteEntity{
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
-    // Order에 product가 아직 없어서 임시 참조
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
     @Column(nullable = false)
     private Integer rating;
     @Column(nullable = false, length = 1000)
     private String content;
     private Long deletedBy;
 
-    public Review(Order order, Product product, Integer rating, String content) {
-        if (order == null || product == null) {
+    public Review(Order order, Integer rating, String content) {
+        if (order == null) {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
         if (rating == null || rating < 1 || rating > 5) {
@@ -52,7 +48,6 @@ public class Review extends BaseWithDeleteEntity{
         }
 
         this.order = order;
-        this.product = product;
         this.rating = rating;
         this.content = content.trim();
     }
