@@ -63,6 +63,14 @@
 
 > [![유튜브](https://img.youtube.com/vi/hE4kBHkL1Kw/maxresdefault.jpg)](https://www.youtube.com/watch?v=hE4kBHkL1Kw)
 
+## 데모 페이지
+
+> [데모 페이지](https://ecommerce-frontend-production-e04d26bf.up.railway.app)
+> 
+> 테스트용 계정<br>
+> 이메일 : test@example.com<br> 
+> 패스워드: 1q2w3e4r
+
 ## 팀원 소개
 
 | 이름 | 담당 도메인 | 주요 구현 기능 |
