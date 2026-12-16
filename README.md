@@ -61,7 +61,7 @@
 
 ## 시연 영상
 
-> 
+> [![유튜브](https://img.youtube.com/vi/hE4kBHkL1Kw/maxresdefault.jpg)](https://www.youtube.com/watch?v=hE4kBHkL1Kw)
 
 ## 팀원 소개
 
